@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operation Cairo Code — IBM AI & Automation Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --px:#2ec6c0;--py:#d9a441;--pg:#5aa84e;--pr:#cf4b33;--pp:#c79be6;
+  --bg:#100b0c;--bg2:#1b1311;--bg3:#17100e;
+  --bob:#1f8a9c;--bobp:#caa23a;--bobl:#7fcdd6;--bobink:#0a0a14;
+  --gold:#d9a441;--gold-lt:#f0c876;--teal:#1f8a9c;--brick:#b5522e;--sand:#caa66a;
+  --font-px:'Press Start 2P',monospace;--font-vt:'VT323',monospace;--font-ar:'Cairo',sans-serif;
+}
+html,body{background:var(--bg);color:#fff;font-family:var(--font-px);image-rendering:pixelated;}
+body{overflow-x:hidden;min-height:100vh;
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(217,164,65,0.13), transparent 55%),
+    radial-gradient(150% 65% at 50% 118%, rgba(31,138,156,0.16), transparent 60%),
+    var(--bg);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:200;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0.16) 0px,rgba(0,0,0,0.16) 1px,transparent 1px,transparent 3px);}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;width:2px;height:2px;background:var(--py);box-shadow:0 0 3px var(--py);animation:twinkle 3s infinite;}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:0.1}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes bobwiggle{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes popIn{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(59,91,245,0.7)}50%{box-shadow:0 0 0 8px rgba(59,91,245,0)}}
+@keyframes flashRed{0%,100%{background:var(--bg3)}50%{background:rgba(255,68,85,0.1)}}
+@keyframes slideDown{0%{transform:translateY(-100%);opacity:0}10%{transform:translateY(0);opacity:1}85%{transform:translateY(0);opacity:1}100%{transform:translateY(-100%);opacity:0}}
+@keyframes scanIn{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0% 0 0)}}
+@keyframes helmetSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes zoneGlow{0%,100%{box-shadow:0 0 4px var(--py)}50%{box-shadow:0 0 16px var(--py),0 0 30px var(--py)}}
+@keyframes titleGlow{0%,100%{text-shadow:3px 3px 0 #5a3d0a,0 0 18px rgba(236,182,63,.55)}50%{text-shadow:3px 3px 0 #5a3d0a,0 0 30px rgba(236,182,63,.95)}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* EGYPTIAN DECOR */
+@keyframes sunPulse{0%,100%{box-shadow:0 0 22px 6px rgba(236,182,63,.30)}50%{box-shadow:0 0 40px 14px rgba(236,182,63,.55)}}
+.sun-disk{position:fixed;top:-44px;left:50%;transform:translateX(-50%);width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle at 50% 62%,#f7dd8a,#ecb63f 58%,#b8841f);z-index:0;animation:sunPulse 5s ease-in-out infinite;pointer-events:none;opacity:.85;}
+.dune-scene{position:fixed;left:0;right:0;bottom:0;width:100%;height:160px;z-index:0;pointer-events:none;}
+.hiero-band{font-family:var(--font-ar);font-weight:800;font-size:15px;color:var(--py);letter-spacing:1px;opacity:.8;margin-top:8px;text-align:center;text-shadow:0 0 8px rgba(217,164,65,.4);}
+/* GAME MECHANICS UI */
+.mcq-row{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+.mcq-opt{text-align:left;font-family:var(--font-vt);font-size:18px;color:#cfe;background:#000a;border:2px solid #2ec6c055;padding:8px 11px;cursor:pointer;transition:all .12s;}
+.mcq-opt:hover{border-color:var(--px);background:#2ec6c012;transform:translateX(2px);}
+.mcq-opt.mcq-wrong{border-color:var(--pr);background:#d8553a22;animation:flashRed .5s;}
+.rank-box{border:2px solid var(--py);background:#d9a4410d;padding:9px;margin-bottom:10px;}
+.rank-top{display:flex;align-items:center;gap:6px;}
+.rank-emoji{font-size:16px;}
+.rank-name{font-family:var(--font-px);font-size:7px;color:var(--py);flex:1;line-height:1.4;}
+.rank-score{font-family:var(--font-px);font-size:8px;color:var(--px);}
+.rank-bar{height:7px;background:#000;border:1px solid #6a5212;margin:7px 0 5px;overflow:hidden;}
+.rank-fill{height:100%;background:linear-gradient(90deg,var(--py),var(--px));width:0;transition:width .6s ease;}
+.rank-next{font-family:var(--font-px);font-size:5px;color:#9a7d22;line-height:1.7;}
+.achv-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;justify-content:center;}
+.achv{width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid #333;background:#000;filter:grayscale(1);opacity:.35;border-radius:3px;}
+.achv.on{filter:none;opacity:1;border-color:var(--py);box-shadow:0 0 6px rgba(217,164,65,.5);}
+.cd{color:var(--py);font-family:var(--font-px);}
+.editor-field{width:100%;background:#000;border:1px solid #ffd21a44;color:#fff;font-family:var(--font-vt);font-size:15px;padding:6px;margin-bottom:5px;}
+.editor-field::placeholder{color:#776;}
+.mini-btn{font-family:var(--font-px);font-size:5px;padding:5px 7px;border:1px solid #ffd21a55;background:#000;color:var(--py);cursor:pointer;margin-right:4px;}
+.mini-btn:hover{background:var(--py);color:#000;}
+.adm-clue-row{border:1px solid #ffd21a22;background:#000;padding:7px;margin-bottom:6px;}
+.hint-btn{display:block;width:100%;text-align:left;font-family:var(--font-px);font-size:6px;line-height:1.6;color:var(--py);background:#ffd21a0d;border:1px dashed #ffd21a55;padding:9px 11px;margin-bottom:11px;cursor:pointer;transition:all .15s;}
+.hint-btn:hover{background:var(--py);color:#000;}
+/* JUICY FEEDBACK */
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+.shake{animation:shake .4s ease;}
+@keyframes coinFly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--cx),var(--cy)) scale(1.1);opacity:0}}
+.coin{position:fixed;left:50%;top:46%;z-index:9999;pointer-events:none;font-size:22px;animation:coinFly .9s ease-out forwards;}
+/* CATCH MINI-GAME */
+.catch-arena{position:relative;width:100%;height:340px;background:linear-gradient(180deg,#0b1622,#0a0812);border:2px solid var(--px);overflow:hidden;cursor:crosshair;}
+.catch-item{position:absolute;top:-40px;font-size:30px;user-select:none;cursor:pointer;transition:top linear;will-change:top;}
+.catch-item:active{transform:scale(1.3);}
+.catch-pop{position:absolute;font-family:var(--font-px);font-size:9px;color:var(--py);pointer-events:none;animation:coinFly .6s ease-out forwards;z-index:5;}
+.catch-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--font-px);font-size:8px;color:var(--px);}
+.catch-hud b{color:var(--py);}
+/* MOBILE POLISH */
+@media(max-width:620px){
+  .main-col{padding:10px 11px;}
+  .game-title{font-size:11px;line-height:1.6;}
+  .arcade-header{padding:6px 0 9px;}
+  .header-bob{width:52px;height:60px;}
+  .insert-coin{font-size:10px;}
+  .hiero-band{font-size:12px;}
+  .prize-pill{font-size:5px;padding:5px 9px;}
+  .bob-text{font-size:17px;}
+  .tab{font-size:6px;padding:9px 1px;}
+  .clue-top-title{font-size:6px;}
+  .clue-text{font-size:16px;}
+  .mcq-opt{font-size:16px;padding:11px;}
+  .ans-input{font-size:8px;padding:11px;}
+  .ans-btn{padding:11px 13px;}
+  .freeze-number-display{font-size:26px;}
+  .freeze-btn{font-size:9px;padding:14px;}
+  .victory-title{font-size:15px;}
+  .victory-msg{font-size:18px;}
+  .catch-arena{height:300px;}
+  .lb-name,.lb-pts,.lb-rank{font-size:7px;}
+  .reg-input{font-size:8px;padding:10px;}
+  .reg-btn{padding:10px;}
+  body::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,0.10) 0px,rgba(0,0,0,0.10) 1px,transparent 1px,transparent 3px);}
+}
+@media(max-width:620px) and (hover:none){
+  .mcq-opt,.bob-btn,.tab,.ans-btn,.reg-btn,.hint-btn,.freeze-btn{min-height:38px;}
+}
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:1fr 270px;gap:0;min-height:100vh;}
+.main-col{border-right:2px solid #0ff3;padding:12px 16px;overflow-y:auto;}
+.side-col{padding:10px;background:var(--bg2);position:relative;}
+@media(max-width:780px){.shell{grid-template-columns:1fr}.side-col{border-top:2px solid #0ff3}}
+
+/* MISSION PROGRESS */
+.mission-progress{margin-bottom:12px;}
+.mp-label{display:flex;justify-content:space-between;font-family:var(--font-px);font-size:6px;color:#789;margin-bottom:5px;}
+.mp-label b{color:var(--py);}
+.mp-bar{height:8px;background:#000;border:2px solid #234;position:relative;overflow:hidden;}
+.mp-fill{height:100%;background:linear-gradient(90deg,var(--bob),var(--px));width:0;transition:width .6s ease;}
+
+/* BREAKING NEWS */
+.breaking-banner{position:fixed;top:0;left:0;right:0;z-index:500;display:none;animation:slideDown 6.5s ease forwards;}
+.breaking-inner{background:#000;border-bottom:3px solid var(--pr);display:flex;align-items:stretch;box-shadow:0 4px 20px rgba(255,68,85,.3);}
+.breaking-tag{background:var(--pr);color:#fff;font-family:var(--font-px);font-size:8px;padding:11px 14px;display:flex;align-items:center;white-space:nowrap;animation:blink 1s step-end infinite;}
+.breaking-scroll{flex:1;overflow:hidden;display:flex;align-items:center;padding:0 16px;}
+.breaking-text{font-family:var(--font-px);font-size:8px;color:#fff;white-space:nowrap;animation:scanIn .4s ease forwards;line-height:1.4;}
+.breaking-close{background:transparent;border:none;color:#666;font-family:var(--font-px);font-size:9px;padding:10px 14px;cursor:pointer;}
+.breaking-close:hover{color:#fff;}
+
+/* HEADER */
+.arcade-header{text-align:center;padding:8px 0 12px;border-bottom:3px solid var(--px);margin-bottom:12px;position:relative;}
+.insert-coin{font-family:var(--font-ar);font-weight:700;font-size:12px;color:var(--py);letter-spacing:1px;animation:blink 1s step-end infinite;margin-bottom:8px;}
+.header-bob{width:64px;height:74px;margin:0 auto 6px;animation:float 3.5s ease-in-out infinite;}
+.game-title{font-family:var(--font-px);font-size:15px;color:var(--py);animation:titleGlow 3s ease-in-out infinite;line-height:1.7;}
+.game-title span{color:var(--px);text-shadow:3px 3px 0 #07484a,0 0 18px rgba(42,212,192,.6);}
+.subttl{font-family:var(--font-px);font-size:5px;color:#ecb63faa;margin-top:5px;letter-spacing:2px;}
+.prize-pill{display:inline-block;margin-top:8px;padding:5px 14px;background:#ffd21a18;border:2px solid var(--py);font-family:var(--font-px);font-size:6px;color:var(--py);}
+.egg-sprite{position:absolute;cursor:pointer;animation:float 3s ease-in-out infinite;user-select:none;font-size:13px;z-index:10;}
+
+/* SOUND TOGGLE */
+.sound-toggle{position:absolute;top:6px;left:8px;font-family:var(--font-px);font-size:6px;color:#456;background:#000;border:1px solid #234;padding:5px 7px;cursor:pointer;z-index:11;}
+.sound-toggle:hover{color:var(--px);border-color:var(--px);}
+
+/* BOB CARD */
+.bob-msg-card{display:flex;align-items:flex-start;gap:12px;background:linear-gradient(135deg,rgba(59,91,245,0.09),rgba(139,92,246,0.06));border:2px solid rgba(59,91,245,0.5);padding:12px;margin-bottom:12px;}
+.bob-av-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.bob-av-anim{animation:bobwiggle 2.5s ease-in-out infinite;}
+.bob-name-tag{font-family:var(--font-px);font-size:4px;color:var(--bobl);background:rgba(59,91,245,0.25);padding:3px 5px;margin-top:5px;white-space:nowrap;letter-spacing:1px;}
+.bob-speech-bubble{background:#000b;border:1px solid rgba(59,91,245,0.4);border-left:3px solid var(--bob);padding:11px 13px;position:relative;}
+.bob-speech-bubble::before{content:'◀';position:absolute;left:-14px;top:12px;font-size:11px;color:rgba(59,91,245,0.6);}
+.bob-text{font-family:var(--font-vt);font-size:20px;color:#cdd9ff;line-height:1.5;}
+.bob-cursor{display:inline-block;animation:blink .5s step-end infinite;color:var(--bobl);}
+.bob-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}
+.bob-btn{padding:6px 11px;border:2px solid var(--bob);background:rgba(59,91,245,0.15);color:var(--bobl);font-family:var(--font-px);font-size:5px;cursor:pointer;transition:all .15s;letter-spacing:1px;}
+.bob-btn:hover{background:var(--bob);color:#fff;transform:translateY(-1px);}
+.bob-btn.hot{border-color:var(--py);background:rgba(255,210,26,0.15);color:var(--py);animation:pulse 1.5s infinite;}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin-bottom:12px;}
+.tab{flex:1;padding:8px 2px;text-align:center;font-family:var(--font-px);font-size:6px;letter-spacing:1px;cursor:pointer;border:2px solid #444;background:#111;color:#566;transition:all .15s;}
+.tab.active{border-color:var(--px);color:var(--px);background:#0ff1;box-shadow:0 0 8px #0ff5;}
+.tab:hover:not(.active){border-color:#789;color:#aaa;}
+
+/* CLUES */
+.clue-card{border:2px solid #0ff4;background:var(--bg3);margin-bottom:10px;position:relative;transition:border-color .2s,transform .15s;}
+.clue-card:not(.locked):hover{transform:translateX(2px);}
+.clue-card.locked{border-color:#2a2a3a;opacity:.6;}
+.clue-card.solved{border-color:var(--pg);}
+.clue-card.challenge{border-color:var(--bob);}
+.pixel-corner{position:absolute;width:6px;height:6px;background:var(--px);}
+.pixel-corner.tl{top:-1px;left:-1px}.pixel-corner.tr{top:-1px;right:-1px}.pixel-corner.bl{bottom:-1px;left:-1px}.pixel-corner.br{bottom:-1px;right:-1px}
+.clue-card.solved .pixel-corner{background:var(--pg);}.clue-card.locked .pixel-corner{background:#2a2a3a;}.clue-card.challenge .pixel-corner{background:var(--bob);}
+.clue-top{display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer;}
+.clue-id{font-family:var(--font-px);font-size:8px;color:var(--bg);background:var(--px);padding:4px 6px;flex-shrink:0;}
+.clue-card.locked .clue-id{background:#2a2a3a;color:#789;}.clue-card.solved .clue-id{background:var(--pg);color:#000;}.clue-card.challenge .clue-id{background:var(--bob);color:#fff;}
+.clue-top-meta{flex:1;}
+.clue-top-title{font-family:var(--font-px);font-size:7px;color:#fff;line-height:1.5;}
+.clue-card.locked .clue-top-title{color:#566;}
+.clue-badges{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;}
+.badge{font-family:var(--font-px);font-size:5px;padding:2px 5px;border:1px solid;}
+.badge-slack{border-color:#0af;color:#0af;}.badge-site{border-color:#0f8;color:#0f8;}.badge-pts{border-color:var(--py);color:var(--py);}
+.badge-solved{border-color:var(--pg);color:var(--pg);}.badge-locked{border-color:#445;color:#566;}.badge-bob{border-color:var(--bob);color:var(--bobl);}
+.badge-type{border-color:#789;color:#9ab;}.badge-active{border-color:#0f8;color:#0f8;}
+.clue-body{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+.clue-body.open{max-height:760px;}
+.clue-inner{padding:11px 12px 13px;border-top:1px solid #0ff2;}
+.clue-card.challenge .clue-inner{border-top-color:rgba(59,91,245,0.3);}
+.clue-text{font-family:var(--font-vt);font-size:19px;color:#aef;line-height:1.55;background:#000a;border-left:3px solid var(--px);padding:11px 13px;margin-bottom:11px;white-space:pre-wrap;}
+.clue-card.solved .clue-text{border-left-color:var(--pg);}.clue-card.challenge .clue-text{border-left-color:var(--bob);color:#e0e7ff;}
+.slack-hint{font-family:var(--font-vt);font-size:17px;color:#0af;background:#0af1;border:1px dashed #0af5;padding:9px 11px;margin-bottom:11px;line-height:1.5;}
+.hint-box{font-family:var(--font-vt);font-size:17px;color:#ffd21a;background:#ffd21a0d;border:1px dashed #ffd21a44;padding:9px 11px;margin-bottom:11px;}
+.bob-challenge{background:#050a25;border:2px solid var(--bob);padding:12px;margin-bottom:11px;}
+.bob-ch-header{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.bob-ch-label{font-family:var(--font-px);font-size:6px;color:var(--bobl);line-height:1.8;}
+.bob-prompt-display{font-family:var(--font-vt);font-size:17px;color:#cdd9ff;background:#000;border:1px solid rgba(59,91,245,0.3);padding:11px;margin-bottom:9px;line-height:1.55;white-space:pre-wrap;}
+.bob-instruction{font-family:var(--font-px);font-size:5px;color:var(--bobl);margin-bottom:9px;line-height:2;}
+.bob-run-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;background:var(--bob);color:#fff;border:none;font-family:var(--font-px);font-size:6px;cursor:pointer;width:100%;transition:background .15s;}
+.bob-run-btn:hover{background:#2d49d4;}.bob-run-btn:disabled{opacity:.5;cursor:not-allowed;}
+.bob-output-wrap{margin-top:10px;border:2px solid rgba(59,91,245,0.4);background:#000;display:none;}
+.bob-output-header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:rgba(59,91,245,0.15);border-bottom:1px solid rgba(59,91,245,0.3);}
+.bob-output-name{font-family:var(--font-px);font-size:5px;color:var(--bobl);}
+.bob-output-text{font-family:var(--font-vt);font-size:17px;color:#cdd9ff;padding:11px;min-height:50px;white-space:pre-wrap;line-height:1.5;}
+.ans-row{display:flex;gap:6px;align-items:center;margin-top:9px;}
+.ans-input{flex:1;background:#000;border:2px solid #0ff4;color:#0ff;font-family:var(--font-px);font-size:7px;padding:8px;outline:none;letter-spacing:2px;text-transform:uppercase;}
+.ans-input:focus{border-color:var(--px);box-shadow:0 0 8px #0ff4;}
+.ans-btn{padding:8px 13px;background:var(--px);color:#000;border:none;font-family:var(--font-px);font-size:6px;cursor:pointer;font-weight:bold;}
+.ans-btn:hover{background:#0dd;}
+.feedback{font-family:var(--font-px);font-size:6px;margin-top:7px;padding:7px 9px;display:none;line-height:1.6;}
+.feedback.ok{background:#24f07a14;border:1px solid var(--pg);color:var(--pg);display:block;}
+.feedback.err{background:#ff445514;border:1px solid var(--pr);color:var(--pr);display:block;}
+.solved-banner{font-family:var(--font-px);font-size:8px;color:var(--pg);text-align:center;padding:11px;animation:blink .8s step-end infinite;}
+
+/* FREEZE BOB */
+.freeze-section{border:2px solid var(--py);background:#0a0800;padding:14px;margin-bottom:14px;}
+.freeze-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.freeze-title{font-family:var(--font-px);font-size:9px;color:var(--py);letter-spacing:1px;}
+.freeze-subtitle{font-family:var(--font-vt);font-size:16px;color:#9a7d22;margin-top:4px;}
+.freeze-prize-tag{font-family:var(--font-px);font-size:6px;color:#000;background:var(--py);padding:4px 9px;margin-left:auto;white-space:nowrap;}
+.freeze-howto{font-family:var(--font-vt);font-size:17px;color:#9a7d22;background:#000;border:1px dashed #ffd21a33;padding:9px 11px;margin-bottom:13px;line-height:1.55;}
+.freeze-arena{display:flex;flex-direction:column;align-items:center;gap:13px;padding:10px 0;}
+.freeze-bob-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.freeze-bob-svg{transition:filter .2s;}
+.freeze-bob-svg.spinning{animation:helmetSpin .35s linear infinite;}
+.freeze-bob-svg.frozen{animation:none!important;filter:drop-shadow(0 0 14px var(--py));}
+.freeze-bob-status{font-family:var(--font-px);font-size:6px;color:#566;}
+.freeze-number-display{font-family:var(--font-px);font-size:34px;color:var(--px);text-shadow:0 0 12px #0ff;text-align:center;width:100%;letter-spacing:4px;min-height:46px;display:flex;align-items:center;justify-content:center;}
+.freeze-number-display.perfect{color:var(--py);text-shadow:0 0 22px var(--py);animation:popIn .3s ease;}
+.freeze-number-display.close{color:var(--pg);text-shadow:0 0 12px var(--pg);}
+.freeze-number-display.miss{color:var(--pr);}
+.reel-wrap{width:100%;}
+.reel-track{width:100%;height:50px;background:#000;border:2px solid #333;position:relative;overflow:hidden;}
+.reel-zone{position:absolute;top:0;bottom:0;background:rgba(255,210,26,0.16);border-left:2px solid var(--py);border-right:2px solid var(--py);animation:zoneGlow 1s ease-in-out infinite;}
+.reel-needle{position:absolute;top:0;bottom:0;width:3px;background:var(--pr);box-shadow:0 0 8px var(--pr);}
+.reel-labels{display:flex;justify-content:space-between;padding:0 2px;margin-top:5px;}
+.reel-label{font-family:var(--font-px);font-size:5px;color:#445;}
+.reel-label.golden{color:var(--py);}
+.freeze-btn{font-family:var(--font-px);font-size:11px;padding:13px 24px;border:3px solid var(--py);background:rgba(255,210,26,0.1);color:var(--py);cursor:pointer;transition:all .15s;letter-spacing:2px;width:100%;}
+.freeze-btn:hover{background:var(--py);color:#000;}
+.freeze-btn.active{background:var(--pr);border-color:var(--pr);color:#fff;animation:flashRed .5s infinite;}
+.freeze-result{text-align:center;padding:10px;display:none;width:100%;}
+.freeze-result-score{font-family:var(--font-px);font-size:11px;margin-bottom:7px;}
+.freeze-result-score.perfect{color:var(--py);}.freeze-result-score.close{color:var(--pg);}.freeze-result-score.miss{color:var(--pr);}
+.freeze-result-msg{font-family:var(--font-vt);font-size:18px;color:#aaa;line-height:1.5;}
+.freeze-share{margin-top:9px;font-family:var(--font-px);font-size:6px;color:var(--bobl);background:rgba(59,91,245,0.1);border:1px solid var(--bob);padding:9px;line-height:2;}
+.freeze-copy-btn{margin-top:6px;font-family:var(--font-px);font-size:5px;background:var(--bob);color:#fff;border:none;padding:6px 10px;cursor:pointer;}
+.freeze-cooldown{font-family:var(--font-px);font-size:6px;color:#566;text-align:center;margin-top:7px;}
+.freeze-history{margin-top:11px;border-top:1px solid #ffd21a22;padding-top:9px;}
+.freeze-history-title{font-family:var(--font-px);font-size:5px;color:#9a7d22;margin-bottom:7px;letter-spacing:1px;}
+.freeze-hist-row{display:flex;align-items:center;gap:6px;padding:5px 7px;border:1px solid #ffd21a18;margin-bottom:4px;background:#000;}
+.freeze-hist-name{font-family:var(--font-px);font-size:5px;flex:1;color:#9ab;}
+.freeze-hist-val{font-family:var(--font-px);font-size:5px;color:var(--px);}
+.freeze-hist-type{font-family:var(--font-px);font-size:5px;}
+
+/* SIDEBAR */
+.lb-header{font-family:var(--font-px);font-size:7px;color:var(--py);text-align:center;padding:7px 0;border-bottom:2px solid var(--py);margin-bottom:8px;}
+.lb-subheader{font-family:var(--font-px);font-size:5px;color:#9a7d22;text-align:center;margin-bottom:9px;}
+.register-box{margin-bottom:10px;}
+.register-box label{font-family:var(--font-px);font-size:5px;color:#0ff;display:block;margin-bottom:6px;}
+.register-row{display:flex;gap:4px;}
+.reg-input{flex:1;background:#000;border:2px solid #0ff4;color:#0ff;font-family:var(--font-px);font-size:6px;padding:6px;outline:none;width:0;text-transform:uppercase;}
+.reg-input:focus{border-color:var(--px);}
+.reg-input.glow{border-color:var(--py);box-shadow:0 0 10px var(--py);animation:pulse 1s infinite;}
+.reg-btn{padding:6px 8px;background:var(--px);color:#000;border:none;font-family:var(--font-px);font-size:5px;cursor:pointer;}
+.reg-fb{font-family:var(--font-px);font-size:5px;margin-top:5px;display:none;}
+.reg-fb.ok{color:var(--pg);display:block;}.reg-fb.err{color:var(--pr);display:block;}
+.bob-nudge{font-family:var(--font-px);font-size:5px;color:var(--py);text-align:center;padding:5px;background:rgba(255,210,26,0.08);border:1px dashed rgba(255,210,26,0.4);margin-bottom:9px;animation:blink 1.2s step-end infinite;display:none;line-height:1.6;}
+.lb-list{display:flex;flex-direction:column;gap:5px;}
+.lb-row{display:flex;align-items:center;gap:6px;padding:6px 7px;border:1px solid #0ff2;background:#000a;transition:transform .2s;}
+.lb-row.p1{border-color:var(--py);background:#ffd21a12;}.lb-row.p2{border-color:#bbb6;}.lb-row.p3{border-color:#cd7f3288;}
+.lb-row.me{border-color:var(--px);background:#0ff1;}
+.lb-rank{font-family:var(--font-px);font-size:6px;width:22px;text-align:center;color:var(--py);}
+.lb-row.p2 .lb-rank{color:#ccc;}.lb-row.p3 .lb-rank{color:#cd7f32;}
+.lb-name{font-family:var(--font-px);font-size:6px;flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-row.me .lb-name{color:var(--px);}
+.lb-pts{font-family:var(--font-px);font-size:6px;color:var(--py);white-space:nowrap;}
+.lb-bar-wrap{width:100%;height:2px;background:#0ff1;margin-top:3px;}
+.lb-bar{height:100%;background:var(--px);transition:width .5s;}
+.lb-row.p1 .lb-bar{background:var(--py);}
+.lb-progress-row{padding:0 7px 3px;}
+.lb-solves{font-family:var(--font-px);font-size:4px;color:#566;text-align:right;padding:0 7px 4px;}
+.lb-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:11px;border-top:1px solid #0ff2;padding-top:9px;}
+.lb-stat{text-align:center;padding:6px;border:1px solid #0ff2;background:#000;}
+.lb-stat-val{font-family:var(--font-px);font-size:11px;color:var(--px);}
+.lb-stat-lbl{font-family:var(--font-px);font-size:4px;color:#566;margin-top:4px;}
+.lb-ticker{font-family:var(--font-vt);font-size:15px;color:var(--py);border-top:1px solid #ffd21a33;margin-top:11px;padding-top:7px;overflow:hidden;white-space:nowrap;}
+.lb-ticker-inner{display:inline-block;animation:tick 22s linear infinite;}
+@keyframes tick{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+.empty-lb{font-family:var(--font-px);font-size:5px;color:#445;text-align:center;padding:18px 8px;line-height:2;}
+
+/* ADMIN */
+.admin-card{border:2px solid var(--py);background:#ffd21a08;padding:12px;margin-bottom:10px;}
+.admin-title{font-family:var(--font-px);font-size:7px;color:var(--py);margin-bottom:11px;}
+.admin-row{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #ffd21a22;background:#000;margin-bottom:6px;}
+.admin-row-name{font-family:var(--font-vt);font-size:17px;flex:1;color:#fff;}
+.admin-pts{font-family:var(--font-px);font-size:5px;color:var(--py);}
+.admin-tog{padding:6px 11px;border:2px solid;font-family:var(--font-px);font-size:5px;cursor:pointer;background:transparent;}
+.admin-tog.locked{border-color:#445;color:#566;}.admin-tog.locked:hover{border-color:var(--px);color:var(--px);}
+.admin-tog.live{border-color:var(--pg);color:var(--pg);background:#24f07a12;}
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px;border-top:2px solid #ffd21a22;padding-top:11px;}
+.adm-stat{text-align:center;border:1px solid #ffd21a22;padding:7px;}
+.adm-val{font-family:var(--font-px);font-size:12px;color:var(--py);}
+.adm-lbl{font-family:var(--font-px);font-size:4px;color:#9a7d22;margin-top:4px;}
+.admin-section{margin-top:12px;border-top:2px solid #ffd21a22;padding-top:11px;}
+.admin-section-title{font-family:var(--font-px);font-size:6px;color:var(--py);margin-bottom:9px;}
+.banner-presets{display:grid;gap:5px;}
+.banner-preset-btn{padding:7px 9px;border:1px solid #ffd21a44;background:#000;color:#ffe;font-family:var(--font-vt);font-size:15px;cursor:pointer;text-align:left;line-height:1.4;}
+.banner-preset-btn:hover{border-color:var(--py);background:#ffd21a0d;}
+.freeze-lb-row{display:flex;gap:6px;align-items:center;padding:5px 7px;border:1px solid #ffd21a18;background:#000;margin-bottom:4px;}
+
+/* TOAST + CONFETTI + VICTORY */
+.egg-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--py);color:#000;font-family:var(--font-px);font-size:7px;padding:11px 17px;border:3px solid #000;z-index:99999;display:none;box-shadow:5px 5px 0 #000;text-align:center;line-height:2;max-width:340px;}
+.confetti-piece{position:fixed;top:-20px;width:8px;height:8px;z-index:9999;pointer-events:none;animation:confettiFall linear forwards;}
+.victory-overlay{position:fixed;inset:0;background:rgba(7,7,18,.96);z-index:99998;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;}
+.victory-title{font-family:var(--font-px);font-size:22px;color:var(--py);animation:titleGlow 2s infinite;line-height:1.8;margin-bottom:18px;}
+.victory-bob{width:90px;height:104px;margin-bottom:18px;animation:bobwiggle 1.5s ease-in-out infinite;}
+.victory-msg{font-family:var(--font-vt);font-size:22px;color:#cdd9ff;line-height:1.5;max-width:440px;margin-bottom:20px;}
+.victory-btn{font-family:var(--font-px);font-size:8px;padding:12px 22px;background:var(--px);color:#000;border:none;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="breaking-banner" id="breakingBanner">
+  <div class="breaking-inner">
+    <div class="breaking-tag">⚡ BREAKING</div>
+    <div class="breaking-scroll"><div class="breaking-text" id="breakingText">BREAKING NEWS FROM EL HAG BOB</div></div>
+    <button class="breaking-close" onclick="closeBanner()">✕</button>
+  </div>
+</div>
+
+<div class="stars" id="stars"></div>
+<div class="sun-disk"></div>
+<svg class="dune-scene" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="#caa66a" opacity="0.16">
+    <!-- modern blocks -->
+    <rect x="6" y="74" width="34" height="46"/><rect x="44" y="60" width="26" height="60"/><rect x="300" y="68" width="30" height="52"/><rect x="334" y="80" width="40" height="40"/><rect x="378" y="62" width="20" height="58"/>
+    <!-- mosque domes + minarets -->
+    <rect x="120" y="66" width="46" height="54"/>
+    <path d="M120 66 q23 -26 46 0 z"/>
+    <rect x="110" y="40" width="7" height="80"/><path d="M110 40 q3.5 -8 7 0 z"/><circle cx="113.5" cy="36" r="2.5"/>
+    <rect x="169" y="40" width="7" height="80"/><path d="M169 40 q3.5 -8 7 0 z"/><circle cx="172.5" cy="36" r="2.5"/>
+    <rect x="205" y="78" width="30" height="42"/><path d="M205 78 q15 -18 30 0 z"/>
+    <rect x="198" y="56" width="6" height="64"/><path d="M198 56 q3 -7 6 0 z"/>
+    <!-- Cairo Tower -->
+    <path d="M256 120 L260 44 L268 44 L272 120 Z"/><circle cx="264" cy="40" r="6"/><rect x="262" y="30" width="4" height="10"/>
+  </g>
+  <path d="M0 120 Q120 104 240 110 T400 106 L400 120 Z" fill="#8a6a3a" opacity="0.12"/>
+</svg>
+<div class="egg-toast" id="eggToast"></div>
+
+<div class="victory-overlay" id="victoryOverlay">
+  <div class="victory-bob" id="victoryBob"></div>
+  <div class="victory-title">MABROUK!</div>
+  <div class="victory-msg" id="victoryMsg">You cracked every clue, ya basha. El Hag Bob is so proud he might cry into his tea. The 100 IBM Blue Points are within reach — yalla, go flex in Slack. 3o2bal el next winner! 🎉</div>
+  <button class="victory-btn" onclick="document.getElementById('victoryOverlay').style.display='none'">CLOSE</button>
+</div>
+
+<div class="shell">
+<div class="main-col">
+
+  <div class="arcade-header">
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 SFX: ON</button>
+    <div class="insert-coin">☕ اتفضل يا باشا · YALLA BINA ☕</div>
+    <div id="egg1" class="egg-sprite" style="top:6px;right:10px;" onclick="foundEgg(1)" title="...">☕</div>
+    <div class="header-bob" id="headerBob"></div>
+    <div class="game-title">OPERATION<br><span>CAIRO CODE</span></div>
+    <div class="subttl">IBM AI & AUTOMATION PRACTICE // CAIRO HQ</div>
+    <div class="prize-pill">☕ 100 IBM BLUE POINTS TO THE WINNER ☕</div>
+    <div class="hiero-band">يلا بينا يا معلّم</div>
+  </div>
+
+  <div class="mission-progress">
+    <div class="mp-label"><span>MISSION PROGRESS</span><span><b id="mpCount">0</b>/<b id="mpTotal">10</b> CLUES</span></div>
+    <div class="mp-bar"><div class="mp-fill" id="mpFill"></div></div>
+  </div>
+
+  <div class="bob-msg-card">
+    <div class="bob-av-col">
+      <div class="bob-av-anim" id="bobCardAvatar"></div>
+      <div class="bob-name-tag" style="font-family:var(--font-ar);font-weight:700;font-size:10px;letter-spacing:0;">الحج بوب</div>
+    </div>
+    <div style="flex:1;">
+      <div class="bob-speech-bubble"><div class="bob-text" id="bobText"><span class="bob-cursor">▌</span></div></div>
+      <div class="bob-actions" id="bobActions"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('clues')">📋 CLUES</div>
+    <div class="tab" onclick="switchTab('freeze')">⚡ FREEZE BOB</div>
+    <div class="tab" onclick="switchTab('catch')">☕ CATCH</div>
+    <div class="tab" onclick="switchTab('admin')">⚙ ADMIN</div>
+  </div>
+
+  <div id="panel-clues"><div id="cluesGrid"></div></div>
+
+  <div id="panel-freeze" style="display:none;">
+    <div class="freeze-section">
+      <div class="freeze-header">
+        <div>
+          <div class="freeze-title">⚡ FREEZE BOB</div>
+          <div class="freeze-subtitle">Stop El Hag's tea tray in the golden zone — yalla!</div>
+        </div>
+        <div class="freeze-prize-tag">+50 PTS IF VERIFIED</div>
+      </div>
+      <div class="freeze-howto">📸 HOW TO WIN: Hit FREEZE when the needle rests inside the 🟡 golden zone → screenshot your result → post it in Slack with 🎯 + your codename → Dessouky verifies → +50 pts!</div>
+      <div class="freeze-arena">
+        <div class="freeze-bob-wrap">
+          <div id="freezeBobSvg" class="freeze-bob-svg spinning"></div>
+          <div class="freeze-bob-status" id="freezeBobStatus">READY TO SPIN</div>
+        </div>
+        <div class="freeze-number-display" id="freezeNumber">---</div>
+        <div class="reel-wrap">
+          <div class="reel-track"><div class="reel-zone" id="reelZone"></div><div class="reel-needle" id="reelNeedle"></div></div>
+          <div class="reel-labels"><span class="reel-label">0</span><span class="reel-label">25</span><span class="reel-label golden">🟡 ZONE</span><span class="reel-label">75</span><span class="reel-label">100</span></div>
+        </div>
+        <button class="freeze-btn" id="freezeBtn" onclick="handleFreeze()">▶ START ◀</button>
+        <div class="freeze-result" id="freezeResult"></div>
+        <div class="freeze-cooldown" id="freezeCooldown"></div>
+      </div>
+      <div class="freeze-history" id="freezeHistory"></div>
+    </div>
+  </div>
+
+  <div id="panel-catch" style="display:none;">
+    <div class="freeze-section" style="border-color:var(--px);background:#0b16220d;">
+      <div class="freeze-header">
+        <div>
+          <div class="freeze-title" style="color:var(--px);">☕ CATCH EL HAG'S TRAY</div>
+          <div class="freeze-subtitle">Tap the falling tea & coins — dodge nothing, just grab! 30 seconds.</div>
+        </div>
+        <div class="freeze-prize-tag" style="background:var(--px);">BONUS PTS</div>
+      </div>
+      <div class="catch-hud">
+        <div>⏱ <b id="catchTime">30</b>s</div>
+        <div>SCORE <b id="catchScore">0</b></div>
+        <div>BEST <b id="catchBest">0</b></div>
+      </div>
+      <div class="catch-arena" id="catchArena"></div>
+      <button class="freeze-btn" id="catchBtn" style="border-color:var(--px);color:var(--px);margin-top:11px;" onclick="catchStart()">▶ START ◀</button>
+      <div class="freeze-cooldown" id="catchMsg"></div>
+    </div>
+  </div>
+
+  <div id="panel-admin" style="display:none;">
+    <div style="margin-bottom:10px;">
+      <label style="font-family:var(--font-px);font-size:6px;color:var(--py);display:block;margin-bottom:6px;">ADMIN PIN</label>
+      <div style="display:flex;gap:6px;">
+        <input class="ans-input" id="adminPin" type="password" placeholder="••••" style="max-width:130px;">
+        <button class="ans-btn" onclick="unlockAdmin()">AUTH</button>
+      </div>
+      <div class="feedback" id="pinFb"></div>
+    </div>
+    <div id="adminContent" style="display:none;">
+      <div class="admin-card">
+        <div class="admin-title">⚙ MISSION CONTROL</div>
+        <div class="admin-section-title">📋 CLUES — edit answer, lock, schedule a drop, or delete</div>
+        <div id="adminClues"></div>
+        <div class="admin-section">
+          <div class="admin-section-title">➕ ADD / EDIT A CLUE (write your own un-googleable questions!)</div>
+          <input class="editor-field" id="ed-title" placeholder="Clue title (e.g. 'What did the speaker say?')">
+          <select class="editor-field" id="ed-type">
+            <option value="RIDDLE">RIDDLE / type-the-answer</option>
+            <option value="OBSERVE">OBSERVE / look-and-answer</option>
+            <option value="MCQ">MCQ / multiple choice</option>
+            <option value="BOB_CHALLENGE">ASK BOB / prompt challenge</option>
+          </select>
+          <textarea class="editor-field" id="ed-q" rows="2" placeholder="The question / riddle text"></textarea>
+          <input class="editor-field" id="ed-opts" placeholder="MCQ only: options separated by  |  (e.g. Cairo | Giza | Luxor)">
+          <div style="display:flex;gap:5px;">
+            <input class="editor-field" id="ed-ans" style="flex:2;" placeholder="Correct answer">
+            <input class="editor-field" id="ed-pts" style="flex:1;" type="number" value="100" placeholder="pts">
+          </div>
+          <input class="editor-field" id="ed-hint" placeholder="Hint (optional)">
+          <div style="display:flex;gap:5px;">
+            <button class="ans-btn" id="ed-save" style="font-size:6px;" onclick="adminSaveClue()">➕ ADD CLUE</button>
+            <button class="mini-btn" onclick="adminClearForm()">CLEAR</button>
+          </div>
+        </div>
+        <div class="admin-stats">
+          <div class="adm-stat"><div class="adm-val" id="aLive">0</div><div class="adm-lbl">LIVE</div></div>
+          <div class="adm-stat"><div class="adm-val" id="aAgents">0</div><div class="adm-lbl">AGENTS</div></div>
+          <div class="adm-stat"><div class="adm-val" id="aSolves">0</div><div class="adm-lbl">SOLVES</div></div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-title">📡 FIRE A BREAKING NEWS BANNER</div>
+          <div class="banner-presets">
+            <button class="banner-preset-btn" onclick="broadcast('🔥 HALL OF FAME SHAKEUP — Someone just overtook 1st place. Bos 3al board NOW.')">🔥 Leaderboard shakeup</button>
+            <button class="banner-preset-btn" onclick="broadcast('📡 NEW CLUE DROPPING IN SLACK IN 3 MINUTES — Esta3edo, ya shabab.')">📡 Slack clue incoming</button>
+            <button class="banner-preset-btn" onclick="broadcast('👀 DESSOUKY IS WATCHING THE HALL OF FAME RIGHT NOW. Okay, shewayet pressure.')">👀 Dessouky is watching</button>
+            <button class="banner-preset-btn" onclick="broadcast('🎯 FREEZE BOB CHALLENGE LIVE — First perfect freeze screenshot in Slack gets +50 pts!')">🎯 Freeze Bob challenge</button>
+            <button class="banner-preset-btn" onclick="broadcast('🤖 EL HAG BOB SAYS: First agent to drop 🤖 + codename in the Slack thread gets a PERSONAL clue from Dessouky!')">🤖 Personal clue bounty</button>
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <input class="ans-input" id="customBanner" placeholder="CUSTOM MESSAGE..." style="flex:1;font-size:6px;padding:6px;">
+              <button class="ans-btn" onclick="broadcast(document.getElementById('customBanner').value)">FIRE</button>
+            </div>
+          </div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-title">⚡ FREEZE BOB — VERIFY & AWARD +50</div>
+          <div id="adminFreezeList"><div style="font-family:var(--font-vt);font-size:15px;color:#445;">No freeze attempts yet.</div></div>
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <input class="ans-input" id="awardName" placeholder="CODENAME..." style="font-size:6px;padding:6px;">
+            <button class="ans-btn" style="font-size:5px;" onclick="awardFreezePoints()">+50 PTS</button>
+          </div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-title">🛡️ DESSOUKY'S VAULT — GRANT BONUS POINTS</div>
+          <div style="font-family:var(--font-vt);font-size:15px;color:#9a7d22;margin-bottom:7px;">Award a personal clue bonus to any agent who earned it in Slack.</div>
+          <div style="display:flex;gap:6px;">
+            <input class="ans-input" id="bonusName" placeholder="CODENAME..." style="font-size:6px;padding:6px;flex:1;">
+            <input class="ans-input" id="bonusPts" placeholder="PTS" style="font-size:6px;padding:6px;max-width:60px;">
+            <button class="ans-btn" style="font-size:5px;" onclick="grantBonus()">GRANT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="side-col">
+  <div id="egg2" onclick="foundEgg(2)" style="position:absolute;top:46px;right:7px;width:7px;height:7px;background:#ffd21a;cursor:pointer;animation:blink 2.5s step-end infinite;opacity:0.1;" title="..."></div>
+  <div class="lb-header">☕ HALL OF FAME ☕</div>
+  <div class="lb-subheader" style="font-family:var(--font-ar);font-weight:700;font-size:11px;">لوحة الشرف · LIVE RANKINGS</div>
+  <div class="bob-nudge" id="bobNudge">👆 BOB SAYS: PUT YOUR NAME HERE FIRST!</div>
+  <div id="rankBox" class="rank-box" style="display:none;"></div>
+  <div id="achvRow" class="achv-row"></div>
+  <div class="register-box">
+    <label>YOUR CODENAME:</label>
+    <div class="register-row">
+      <input class="reg-input" id="playerName" placeholder="AGENT..." maxlength="12" onkeydown="if(event.key==='Enter')registerPlayer()">
+      <button class="reg-btn" onclick="registerPlayer()">JOIN</button>
+    </div>
+    <div class="reg-fb" id="regFb"></div>
+  </div>
+  <div class="lb-list" id="lbList"><div class="empty-lb">NO AGENTS YET<br>BE FIRST<br>TO JOIN</div></div>
+  <div class="lb-stats" style="grid-template-columns:repeat(3,1fr);">
+    <div class="lb-stat"><div class="lb-stat-val" id="sbAgents">0</div><div class="lb-stat-lbl">AGENTS</div></div>
+    <div class="lb-stat"><div class="lb-stat-val" id="sbSolves">0</div><div class="lb-stat-lbl">SOLVES</div></div>
+    <div class="lb-stat"><div class="lb-stat-val" id="sbOnline" style="color:var(--pg);">0</div><div class="lb-stat-lbl">ONLINE</div></div>
+  </div>
+  <div class="lb-ticker"><span class="lb-ticker-inner" id="lbTicker">☕ OPERATION CAIRO CODE ☕ IBM AI & AUTOMATION PRACTICE ☕ YALLA — MAY THE BEST WIN ☕</span></div>
+</div>
+</div>
+
+<script>
+const ADMIN_PIN='1886';
+
+/* ===== CLOUD (Firebase) bridge — window.cloudSync is set by the module at the bottom of the page ===== */
+let cloudPlayers=null, cloudFeed=null;
+function cloudEnsure(name){ if(window.cloudSync && name) window.cloudSync.ensurePlayer(name); }
+function cloudAdd(name, delta, solveInc){ if(window.cloudSync && name) window.cloudSync.addScore(name, delta||0, solveInc||0); }
+function cloudFeedPush(txt){ if(window.cloudSync && txt) window.cloudSync.pushFeed(txt); }
+function broadcast(msg){ if(!msg) return; if(window.cloudSync) window.cloudSync.pushBanner(msg); else fireBanner(msg); }
+function applyCloudPlayers(arr){ checkPassed(arr); cloudPlayers=arr; renderLB(); updateRank(); checkAchievements(); const ac=document.getElementById('adminContent'); if(ac && ac.style.display==='block') renderAdminClues(); }
+function applyCloudFeed(arr){ cloudFeed=arr; updateTicker(); }
+function applyCloudBanner(msg){ fireBanner(msg); }
+function applyCloudCount(n){ const e=document.getElementById('sbOnline'); if(e) e.textContent=n; }
+function cloudPushClues(){ if(window.cloudSync && window.cloudSync.pushClues) window.cloudSync.pushClues(state.clues); }
+function applyCloudClues(arr){ if(!Array.isArray(arr)||!arr.length) return; state.clues=arr.map(c=>({...c, solved:mySolved.has(c.id)})); renderClues(); const ac=document.getElementById('adminContent'); if(ac && ac.style.display==='block') renderAdminClues(); }
+function onCloudReady(){ if(state && state.myName) cloudEnsure(state.myName); }
+window.applyCloudPlayers=applyCloudPlayers; window.applyCloudFeed=applyCloudFeed; window.applyCloudBanner=applyCloudBanner; window.applyCloudCount=applyCloudCount; window.applyCloudClues=applyCloudClues; window.onCloudReady=onCloudReady;
+
+/* ============ ACCURATE BOB MASCOT ============ */
+function bobSVG(size, id, mood){
+  id = id || 'b'+Math.random().toString(36).slice(2,7);
+  const w = size, h = size*1.16;
+  const browL = mood==='happy'?"M33 37 q6 -4 12 0":mood==='sad'?"M33 40 q6 -1 12 -3":"M33 39 q6 -3 12 0";
+  const browR = mood==='happy'?"M55 37 q6 -4 12 0":mood==='sad'?"M55 37 q6 -1 12 3":"M55 39 q6 -3 12 0";
+  const mouth = mood==='happy'?"M41 57 Q50 68 59 57":mood==='sad'?"M44 62 Q50 56 56 62":"M44 59 Q50 62 56 59";
+  return `<svg width="${w}" height="${h}" viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gal_${id}" x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0" stop-color="#F3EFE3"/><stop offset="1" stop-color="#CDC4AD"/>
+      </linearGradient>
+      <linearGradient id="cap_${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FBF8EF"/><stop offset="1" stop-color="#D8D0BC"/>
+      </linearGradient>
+      <linearGradient id="brass_${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#E9B85A"/><stop offset="1" stop-color="#A9781B"/>
+      </linearGradient>
+    </defs>
+    <!-- galabeya robe -->
+    <path d="M31 63 L69 63 L79 105 Q79 108 76 108 L24 108 Q21 108 21 105 Z" fill="url(#gal_${id})" stroke="#0a0a14" stroke-width="3.5"/>
+    <!-- slippers -->
+    <path d="M29 105 q8 7 16 1 l-1 5 q-8 3 -15 -1 z" fill="#8a6a3a" stroke="#0a0a14" stroke-width="2.5"/>
+    <path d="M55 105 q8 6 15 0 l1 5 q-8 3 -16 -1 z" fill="#8a6a3a" stroke="#0a0a14" stroke-width="2.5"/>
+    <!-- sleeves -->
+    <rect x="15" y="66" width="14" height="27" rx="7" fill="url(#gal_${id})" stroke="#0a0a14" stroke-width="3.5"/>
+    <rect x="71" y="66" width="14" height="27" rx="7" fill="url(#gal_${id})" stroke="#0a0a14" stroke-width="3.5"/>
+    <!-- hand accessory -->
+    <g stroke="#7a5a1a" stroke-width="0.8">
+      <circle cx="78" cy="93" r="1.7" fill="url(#brass_${id})"/>
+      <circle cx="80" cy="97" r="1.7" fill="url(#brass_${id})"/>
+      <circle cx="81" cy="101" r="1.7" fill="url(#brass_${id})"/>
+      <circle cx="80.5" cy="105" r="1.7" fill="url(#brass_${id})"/>
+    </g>
+    <path d="M80.5 107 l0 4" stroke="#7a5a1a" stroke-width="1.4"/>
+    <!-- collar + placket -->
+    <path d="M44 64 L50 72 L56 64" fill="none" stroke="#1f8a9c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 72 L50 92" stroke="#1f8a9c" stroke-width="2" opacity="0.7"/>
+    <circle cx="50" cy="78" r="1.4" fill="#1f8a9c"/><circle cx="50" cy="85" r="1.4" fill="#1f8a9c"/>
+    <!-- chest mark -->
+    <text x="64" y="84" text-anchor="middle" font-size="9" fill="#1f8a9c" font-family="monospace" font-weight="bold">&lt;/&gt;</text>
+    <!-- head -->
+    <rect x="22" y="26" width="56" height="38" rx="16" fill="#ECE5D6" stroke="#0a0a14" stroke-width="3.5"/>
+    <!-- eyebrows -->
+    <path d="${browL}" fill="none" stroke="#3a2a18" stroke-width="3" stroke-linecap="round"/>
+    <path d="${browR}" fill="none" stroke="#3a2a18" stroke-width="3" stroke-linecap="round"/>
+    <!-- eyes -->
+    <circle class="bobEye" cx="39" cy="47" r="6.4" fill="#0a0a14"/>
+    <circle class="bobEye" cx="61" cy="47" r="6.4" fill="#0a0a14"/>
+    <circle cx="41" cy="45" r="2.1" fill="#fff"/>
+    <circle cx="63" cy="45" r="2.1" fill="#fff"/>
+    <!-- mustache -->
+    <path d="M37 54 Q50 50 63 54 Q57 60 50 56.5 Q43 60 37 54 Z" fill="#3a2a18" stroke="#2a1c10" stroke-width="1"/>
+    <!-- smile -->
+    <path class="bobMouth" d="${mouth}" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- head cap -->
+    <path d="M26 29 Q26 5 50 5 Q74 5 74 29 Z" fill="url(#cap_${id})" stroke="#0a0a14" stroke-width="3.5"/>
+    <path d="M26 28 Q50 33 74 28" fill="none" stroke="#0a0a14" stroke-width="2" opacity="0.5"/>
+    <g stroke="#c9bda0" stroke-width="1.3" fill="none" opacity="0.85">
+      <path d="M34 26 Q34 14 40 9"/><path d="M44 27 Q44 12 49 8"/><path d="M56 27 Q56 12 51 8"/><path d="M66 26 Q66 14 60 9"/>
+    </g>
+    <circle cx="50" cy="7" r="2" fill="url(#cap_${id})" stroke="#0a0a14" stroke-width="1.5"/>
+  </svg>`;
+}
+const BOB_SM = bobSVG(20);
+
+/* ============ SOUND (Web Audio beeps) ============ */
+let soundOn = localStorage.getItem('bhSound')!=='off';
+let actx=null;
+function beep(freq,dur,type){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'square';o.frequency.value=freq;
+    o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(0.06,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const sfx={
+  click:()=>beep(440,.05),
+  correct:()=>{beep(523,.1);setTimeout(()=>beep(659,.1),90);setTimeout(()=>beep(784,.18),180);},
+  wrong:()=>{beep(180,.18,'sawtooth');},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*120));},
+  egg:()=>{[660,880,660,880].forEach((f,i)=>setTimeout(()=>beep(f,.08),i*70));},
+  freeze:()=>beep(900,.06),
+  perfect:()=>{[784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.13),i*100));},
+  banner:()=>{beep(330,.1,'triangle');setTimeout(()=>beep(440,.12,'triangle'),100);}
+};
+function toggleSound(){
+  soundOn=!soundOn;
+  localStorage.setItem('bhSound',soundOn?'on':'off');
+  document.getElementById('soundToggle').textContent=soundOn?'🔊 SFX: ON':'🔇 SFX: OFF';
+  if(soundOn) sfx.click();
+}
+
+/* ============ CONFETTI ============ */
+function confetti(n){
+  const colors=['#3B5BF5','#8B5CF6','#0ff','#ffd21a','#24f07a','#fff'];
+  for(let i=0;i<(n||40);i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left=Math.random()*100+'vw';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration=(1.8+Math.random()*1.6)+'s';
+    p.style.animationDelay=(Math.random()*0.4)+'s';
+    if(Math.random()>0.5) p.style.borderRadius='50%';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),3600);
+  }
+}
+function screenShake(){const m=document.querySelector('.main-col')||document.body;m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');setTimeout(()=>m.classList.remove('shake'),450);}
+function coinBurst(n){
+  const coins=['🪙','☕','💰','⭐'];
+  for(let i=0;i<(n||16);i++){
+    const c=document.createElement('div');
+    c.className='coin';c.textContent=coins[Math.floor(Math.random()*coins.length)];
+    const ang=Math.random()*Math.PI*2, dist=80+Math.random()*180;
+    c.style.setProperty('--cx',Math.cos(ang)*dist+'px');
+    c.style.setProperty('--cy',(Math.sin(ang)*dist-60)+'px');
+    c.style.animationDuration=(0.7+Math.random()*0.5)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1300);
+  }
+}
+
+/* ============ BOB SCRIPTS ============ */
+const SCRIPTS={
+  welcome:{text:"Ahlan wa sahlan, ya basha! I'm El Hag Bob — your robot guide for Operation Cairo Code. I run on tea I can't drink and 30 years of unsolicited wisdom. Etfaddal, take a seat. Before anything else... 👉",actions:[{l:"Okay ya Hag, what do I do?",n:"step1",hot:true}]},
+  step1:{text:"Awwel haga, ya basha: see that Hall of Fame? 👉 Write your codename in it DELWA2TI (right now). I'll wait — I have nothing but time and a glass of tea that never gets cold. Ezzay? Just type it.",actions:[{l:"I put my name in!",n:"step2",hot:true},{l:"Leh? Why?",n:"why"}],fx:()=>{document.getElementById('bobNudge').style.display='block';const i=document.getElementById('playerName');i.classList.add('glow');setTimeout(()=>i.classList.remove('glow'),4000);}},
+  why:{text:"Because points without a name go fel-hawa (into thin air). 🕳️ And el-hawa is greedy — it's hoarding plenty of IBM Blue Points already. Enta aham (you matter more). Write your name first, ya negm.",actions:[{l:"Tamam. Going now.",n:"step1",hot:true}]},
+  step2:{text:"3ZEEM! You're officially in. El-7ekaya keda: 9 clues — some here, some drop in Slack. PLUS a ⚡ FREEZE BOB minigame where you stop my spinning tea tray for bonus points. My tea will spill. It's fine. It's not fine. Yalla.",actions:[{l:"Tell me about Freeze Bob!",n:"freeze"},{l:"What's the prize?",n:"prize"},{l:"I'm ready. YALLA.",n:"letsgo",hot:true}]},
+  freeze:{text:"Click the ⚡ FREEZE BOB tab. A needle sweeps across — stop it in the golden zone. Nail it, screenshot, post in Slack with 🎯 + your codename, w Dessouky himself awards +50 points. My tray spins the whole time, ya 3eyni. Undignified. Habbeit-o (I loved it).",actions:[{l:"Sounds fun!",n:"letsgo",hot:true}]},
+  prize:{text:"100 IBM Blue Points. Floos-ish. Enough to feel mabsoot (smug) at the next standup. 'Ah, da? Kasabt el AI treasure hunt.' *sips tea you also can't drink* That could be ENTA.",actions:[{l:"3AYEZHOM (I want them).",n:"letsgo",hot:true}]},
+  letsgo:{text:"El-mission shaghaala (active). Crack clues, try to freeze me, w watch Slack for drops. I'll be here, ranking everyone in my head wel 2alb (and heart). Spoiler: enta mid-tier delwa2ti. Fix that, ya batal.",actions:[{l:"Talk to El Hag",n:"bobready"}]},
+  bobready:{text:"3ayez eh? A hint? Emotional support? I'm a robot so the second one is mostly improvised proverbs. Open a Prompt Challenge clue w hit 'Ask Bob' — I do the thinking, enta take the credit. Zay ma-7na 3amleen keda (classic us).",actions:[{l:"Enta el-best, ya Hag.",n:"bobblush"},{l:"Back to the game",n:"idle"}]},
+  bobblush:{text:"...ya khasara, I'm blushing. Robots don't blush bas my thermal sensors spiked zay el shams f agazza (like the sun on holiday). Shokran. Now BALASH lazem (stop being nice) w go WIN. El Blue Points msh ha-tigi lewa7daha.",actions:[{l:"3ALA TOOL! 🚀",n:"idle",hot:true}]},
+  idle:{text:"Qa3ed (sitting), sipping tea, watching the Hall of Fame. Being quietly competitive 3ashanak (for you).",actions:[{l:"Talk to El Hag",n:"bobready"}]},
+  correct:{text:"AYWA!! SA7! 🎉 My tray almost flew off the table! You banked serious points, ya basha. Check the board — enta btetla3 (you're climbing). Matkhalehash yetla3lak fel demagh... (okay, a LITTLE.)",actions:[{l:"Keep going!",n:"idle",hot:true}]},
+  wrong:{text:"Hmm. Mesh keda (not it). Balash ta3sa (don't despair). Even I got my first answer wrong — it was my own name, mokhgel (embarrassing) for an AI. Read the hint w try again. Ana wathe2 feek (I believe in you). Aktharan.",actions:[{l:"Try again",n:"idle"}]},
+  hint:{text:"Tab khalas, ana ha2ollak shewaya... 🤫 Here's your nudge — bas it cost you a few points, mafeesh haga bebalash (nothing's free). Now go get it, ya batal!",actions:[{l:"Shokran ya Hag",n:"idle"}]},
+  registered:{text:"AHLAN BEEK FEL MISSION, ya basha! Esmak fel Hall of Fame w el-hawa za3laan (jealous). Now scroll down, start cracking clues, w maybe go embarrass me in Freeze Bob. 😈",actions:[{l:"Yalla! 🚀",n:"idle",hot:true}]},
+  egg1:{text:"OPA! You found the hidden glass of tea! ☕ +50 points! El-shay 3alaya (tea's on me). I hid it as a loyalty test w enta NAGA7T (you passed). I'm shedding one binary tear. 0.000001. That's a lot for me.",actions:[{l:"Taslam, ya Hag",n:"idle"}]},
+  egg2:{text:"ESTANNA — the hidden cat?! 🐈 That tiny glint in the Hall of Fame?! +75 POINTS! Every Egyptian street has one boss cat w you found mine. Enta ostoora (a legend). El Hag Bob is officially shook.",actions:[{l:"Ana bashoof kol 7aga 😎",n:"idle"}]},
+  freezePerfect:{text:"GAMEDTNI PERFECTLY!! 🟡 I AM FROZEN SOLID, tea and all! Mesh me3a2ool! Screenshot this DELWA2TI w post in Slack with 🎯 + your codename — Dessouky will award the +50!",actions:[{l:"Posting in Slack now!",n:"idle",hot:true}]},
+  freezeClose:{text:"2OREYYEB AWY (so close)! Nearly perfect. Screenshot it anyway — near-misses earn bragging rights w chaos in the Slack thread. Try again after cooldown. My tray is getting dayekh (dizzy) though.",actions:[{l:"Trying again!",n:"idle"}]},
+  freezeMiss:{text:"OOF. Missed the zone 5ales (completely). My tray is still spinning w I have notes, ya basha. The zone shifts each round 3ashan tefdal motwade3 (to keep you humble). Try again.",actions:[{l:"One more try",n:"idle"}]},
+  victory:{text:"KHALAST KOL EL 9 CLUES, ya basha! Ana fakhoor beek (proud of you), bgad — 80% bgad. Go claim those Blue Points w tell everyone El Hag Bob helped. 3ashan howa fe3lan sa3ed. 🎉",actions:[{l:"🏆 OSTOORA",n:"idle",hot:true}]}
+};
+
+let bobTimer=null;
+const HAPPY_KEYS=['correct','registered','egg1','egg2','freezePerfect','freezeClose','bobblush','victory','prize','letsgo'];
+const SAD_KEYS=['wrong','freezeMiss'];
+function moodFor(key){ return HAPPY_KEYS.includes(key)?'happy':SAD_KEYS.includes(key)?'sad':''; }
+let moodTimer=null;
+function setBobMood(mood){
+  const el=document.getElementById('bobCardAvatar'); if(!el) return;
+  el.innerHTML=bobSVG(52,'card'+(mood||'n'),mood);
+}
+function setBob(key){
+  const s=SCRIPTS[key];if(!s)return;
+  if(s.fx)s.fx();
+  const mood=moodFor(key);
+  setBobMood(mood);
+  if(mood){ if(moodTimer)clearTimeout(moodTimer); moodTimer=setTimeout(()=>setBobMood(''),4000); }
+  if(bobTimer)clearInterval(bobTimer);
+  const el=document.getElementById('bobText');el.innerHTML='';let i=0;
+  bobTimer=setInterval(()=>{
+    if(i<s.text.length){el.innerHTML=s.text.slice(0,++i)+'<span class="bob-cursor">▌</span>';}
+    else{el.innerHTML=s.text;clearInterval(bobTimer);renderBobBtns(s.actions);}
+  },15);
+}
+function renderBobBtns(a){
+  const el=document.getElementById('bobActions');
+  el.innerHTML=(a||[]).map(x=>`<button class="bob-btn${x.hot?' hot':''}" onclick="sfx.click();setBob('${x.n}')">${x.l}</button>`).join('');
+}
+
+/* ============ CLUES DATA ============ */
+/* CLUE TYPES: RIDDLE/OBSERVE = type an answer · MCQ = multiple choice · BOB_CHALLENGE = Ask Bob · FINAL = boss
+   dynamic:"LEADER" makes the answer = whoever is #1 on the live board right now (un-googleable!).
+   ansHash = SHA-256 of the normalized answer (UPPERCASE, no spaces) so answers are NOT readable in View Source.
+   Admins can add/edit/delete all of these live from the ADMIN tab — no code needed. */
+const CLUES=[
+  /* --- WARM-UPS: un-googleable, about THIS page --- */
+  {id:1,title:"Know Your Hag",type:"OBSERVE",source:"SITE",locked:false,points:100,ansHash:"f29ff4eb2bfb234ec73164e480a39b54d0f75668552efd1db31f9b9c134cc99c",text:"Look closely at El Hag Bob at the top of this page. What is the white knitted cap on his head called? (one word — the Egyptian name)",hint:"You can't Google what's on HIS head 😏 — the cap worn under prayer: ___."},
+  {id:2,title:"Hidden in Plain Sight",type:"OBSERVE",source:"SITE",locked:false,points:120,ansHash:"9b0e2ae93d55cc54ed35b0485d6b52add0f85b492d96861dce77ad1679ceec95",text:"Two easter eggs are hidden on this page — a cat 🐈 and a drink. Find & click them, then tell me: what's the drink El Hag keeps offering?",hint:"It's ☕. Click the little one near the title first."},
+  /* --- AI ROUND --- */
+  {id:3,title:"The Creativity Dial",type:"MCQ",source:"SITE",locked:false,points:150,options:["Temperature","Top-k","Token limit","Model weights"],ansHash:"513d4d237c53936c9b913706a3435e70f2c104294e83700bf8703bc48c4ff0e2",text:"Which setting controls how random / creative vs. deterministic an LLM's output is?"},
+  {id:4,title:"Confidently Wrong",type:"RIDDLE",source:"SITE",locked:false,points:160,ansHash:"42a2cbbed8276fb1166b59ef5c3135cbbd513c988f7483895da8d92d24495c9a",text:"I sound 100% confident, I cite sources that don't exist, and I'll invent a fact with a straight face. One word — what is this AI failure called?",hint:"Rhymes with 'imagination'."},
+  {id:5,title:"R-A-G",type:"RIDDLE",source:"SITE",locked:false,points:180,ansHash:"c75ca0bc41766df351dd9789f070e1da91a2feee24bbef81ac448597e925e0b0",text:"Complete the acronym:  RAG  =  ________-Augmented Generation.",hint:"It's what you do at a library before writing — looking things up."},
+  {id:6,title:"Big Blue's Models",type:"MCQ",source:"SITE",locked:false,points:200,options:["Granite","Llama","Falcon","Titan"],ansHash:"831f80ad8125ff401040c11e4148123be431ac7e657d9535db7fdbfba8feef90",text:"What is IBM's family of open, enterprise-grade foundation models called?"},
+  {id:7,title:"The Platform",type:"RIDDLE",source:"SITE",locked:false,points:200,ansHash:"bba6f28f8265a735fcf2d0ddfca2e99d4f0b8cfb84dfdaf9280c92c775de076e",text:"IBM's enterprise AI & data platform. One word, and it ends with the letter 'x'. What is it?",hint:"watson__."},
+  {id:8,title:"Think Step by Step",type:"RIDDLE",source:"SITE",locked:false,points:240,ansHash:"963737a8ceb24e2dadb671263f016fe2aeadf0d6143dfe791024235dfaaa7f33",text:"The prompting technique where you make the model reason 'step by step' before answering. Three words, squished together (no spaces).",hint:"____-of-____ prompting."},
+  /* --- LIVE / DYNAMIC --- */
+  {id:9,title:"Who's the Basha? [LIVE]",type:"OBSERVE",source:"SITE",locked:false,points:220,dynamic:"LEADER",text:"Type the codename of whoever is sitting at #1 on the Hall of Fame RIGHT NOW. (No #1 yet? Go make it you.)",hint:"Look at the live leaderboard — and answer fast, it changes!"},
+  /* --- OFFICE ROUND: YOUR custom insider clues. HOST: set each answer in Admin, then UNLOCK. --- */
+  {id:10,title:"Home Floor [OFFICE — set by host]",type:"RIDDLE",source:"SITE",locked:true,points:200,ansHash:"442cbf3fdf0f24777036e660c32d6e4b5f7621231bff2754673c5a188a2f614a",text:"Which floor is the IBM AI & Automation Practice team on? (you'd have to actually be here 👀)",hint:"HOST: set the real answer in Admin, then unlock this clue."},
+  {id:11,title:"The Office Brew [OFFICE — set by host]",type:"RIDDLE",source:"SITE",locked:true,points:220,ansHash:"442cbf3fdf0f24777036e660c32d6e4b5f7621231bff2754673c5a188a2f614a",text:"What's the name of the coffee machine / our go-to coffee spot in the office? ☕",hint:"HOST: set the real answer in Admin, then unlock this clue."},
+  {id:12,title:"Count the Rooms [OFFICE — set by host]",type:"RIDDLE",source:"SITE",locked:true,points:240,ansHash:"442cbf3fdf0f24777036e660c32d6e4b5f7621231bff2754673c5a188a2f614a",text:"How many meeting rooms are on our floor? Go count them — you can't Google this one. 🚶",hint:"HOST: set the real answer in Admin, then unlock this clue."},
+  {id:13,title:"Insider Catchphrase [OFFICE — set by host]",type:"RIDDLE",source:"SITE",locked:true,points:260,ansHash:"442cbf3fdf0f24777036e660c32d6e4b5f7621231bff2754673c5a188a2f614a",text:"Finish the sentence everyone in the team says: '________'. (You had to be in the room.)",hint:"HOST: set the real answer in Admin, then unlock this clue."},
+  /* --- FINAL --- */
+  {id:14,title:"El Boss El Akhir [SLACK DROP]",type:"FINAL",source:"SLACK",locked:true,points:500,ansHash:"c9038d170fe0ef4067c77d597b527e915132f899ceb75cee75ead7fabbe44178",text:"",slackHint:"Post near the END of the event:\n\"The codename of this whole operation. Two words. No space. All caps.\"",hint:"It's been on your screen the whole time, ya basha."}
+];
+
+let state={
+  clues:JSON.parse(localStorage.getItem('bhc10')||'null')||CLUES.map(c=>({...c})),
+  players:JSON.parse(localStorage.getItem('bhp8')||'[]'),
+  myName:localStorage.getItem('bhname8')||null,
+  eggs:{1:false,2:false,...JSON.parse(localStorage.getItem('bheggs8')||'{}')}
+};
+/* my solved clue IDs (per device) + my unlocked achievements */
+let mySolved=new Set(JSON.parse(localStorage.getItem('bhsolved9')||'[]'));
+let achFlags=JSON.parse(localStorage.getItem('bhach8')||'{}');
+let hintedClues=new Set(JSON.parse(localStorage.getItem('bhhints10')||'[]'));
+const HINT_COST=25;
+state.clues.forEach(c=>{ c.solved = mySolved.has(c.id); });
+function save(){
+  localStorage.setItem('bhc10',JSON.stringify(state.clues));
+  localStorage.setItem('bhp8',JSON.stringify(state.players));
+  localStorage.setItem('bheggs8',JSON.stringify(state.eggs));
+  localStorage.setItem('bhsolved9',JSON.stringify([...mySolved]));
+  if(state.myName)localStorage.setItem('bhname8',state.myName);
+}
+
+/* stars */
+(()=>{const s=document.getElementById('stars');for(let i=0;i<70;i++){const d=document.createElement('div');d.className='star';d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;opacity:${Math.random()*.8+.2}`;s.appendChild(d);}})();
+
+/* inject bob avatars */
+document.getElementById('headerBob').innerHTML=bobSVG(64,'hdr');
+document.getElementById('bobCardAvatar').innerHTML=bobSVG(52,'card');
+document.getElementById('freezeBobSvg').innerHTML=bobSVG(82,'frz');
+document.getElementById('victoryBob').innerHTML=bobSVG(90,'vic');
+
+/* Bob blink animation */
+setInterval(()=>{
+  document.querySelectorAll('.bobEye').forEach(e=>{
+    e.style.transition='transform .1s';e.style.transformBox='fill-box';e.style.transformOrigin='center';
+    e.style.transform='scaleY(0.1)';
+    setTimeout(()=>e.style.transform='scaleY(1)',130);
+  });
+},4200);
+
+function foundEgg(id){
+  if(state.eggs[id])return;
+  state.eggs[id]=true;
+  const pts={1:50,2:75};
+  if(state.myName){let p=state.players.find(x=>x.name===state.myName);if(p&&!p['egg'+id]){p.score+=pts[id];p['egg'+id]=true;}}
+  if(state.myName) cloudAdd(state.myName, pts[id], 0);
+  save();renderLB();updateRank();checkAchievements();
+  document.getElementById('egg'+id).style.display='none';
+  sfx.egg();confetti(30);setBob('egg'+id);
+  showToast({1:'☕ HIDDEN TEA FOUND! +50 PTS!',2:'🐈 HIDDEN CAT FOUND! +75 PTS!'}[id]);
+}
+function showToast(m){const t=document.getElementById('eggToast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4200);}
+
+function switchTab(t){
+  sfx.click();
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['clues','freeze','catch','admin'][i]===t));
+  ['panel-clues','panel-freeze','panel-catch','panel-admin'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('panel-'+t).style.display='block';
+}
+
+function renderClues(){
+  const g=document.getElementById('cluesGrid');g.innerHTML='';
+  state.clues.forEach((c,i)=>{
+    const timed=c.unlockAt&&Date.now()<c.unlockAt;
+    const locked=c.locked,solved=c.solved,isBob=c.type==='BOB_CHALLENGE';
+    const canOpen=!locked;                 // timed clues can be opened to see the countdown
+    const div=document.createElement('div');
+    div.className='clue-card'+(locked?' locked':solved?' solved':timed?' locked':isBob?' challenge':'');
+    const statusBadge=solved?'<span class="badge badge-solved">✓ DONE</span>':locked?'<span class="badge badge-locked">LOCKED</span>':timed?'<span class="badge badge-locked">⏳ SOON</span>':'<span class="badge badge-active">ACTIVE</span>';
+    div.innerHTML=`<div class="pixel-corner tl"></div><div class="pixel-corner tr"></div><div class="pixel-corner bl"></div><div class="pixel-corner br"></div>
+      <div class="clue-top" onclick="${canOpen?`toggleBody(${i})`:''}">
+        <div class="clue-id">${String(c.id).padStart(2,'0')}</div>
+        <div class="clue-top-meta">
+          <div class="clue-top-title">${locked?'[ CLASSIFIED ]':c.title}</div>
+          <div class="clue-badges">
+            <span class="badge ${c.source==='SLACK'?'badge-slack':'badge-site'}">${c.source==='SLACK'?'📡 SLACK':'🌐 SITE'}</span>
+            <span class="badge badge-type">${c.type.replace('BOB_CHALLENGE','PROMPT')}</span>
+            <span class="badge badge-pts">+${c.points}pts</span>
+            ${statusBadge}
+            ${isBob&&!locked?'<span class="badge badge-bob">🤖 ASK BOB</span>':''}
+          </div>
+        </div>
+        <div style="font-family:var(--font-px);font-size:10px;color:${locked?'#334':solved?'var(--pg)':'var(--px)'};">${locked?'🔒':solved?'✓':timed?'⏳':'▶'}</div>
+      </div>
+      <div class="clue-body" id="body-${i}"><div class="clue-inner">${buildInner(c,i)}</div></div>`;
+    g.appendChild(div);
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const done=state.clues.filter(c=>c.solved).length;
+  document.getElementById('mpCount').textContent=done;
+  const tot=document.getElementById('mpTotal'); if(tot) tot.textContent=state.clues.length;
+  document.getElementById('mpFill').style.width=Math.round(done/Math.max(1,state.clues.length)*100)+'%';
+}
+
+function buildInner(c,i){
+  if(c.solved)return `<div class="solved-banner">✓ SEGMENT COMPLETE — WELL PLAYED AGENT</div>`;
+  if(c.locked){
+    if(c.slackHint)return `<div class="slack-hint">📡 <b>SLACK DROP PENDING</b><br><br>${c.slackHint}</div>`;
+    return `<div class="hint-box">🔒 LOCKED — ADMIN WILL UNLOCK THIS CLUE</div>`;
+  }
+  if(c.unlockAt && Date.now()<c.unlockAt){
+    return `<div class="hint-box">⏳ UNLOCKS IN <span class="cd" id="cd-${i}">${fmtCd(c.unlockAt-Date.now())}</span> — get ready, ya basha!</div>`;
+  }
+  let h='';
+  if(c.text)h+=`<div class="clue-text">${c.text}</div>`;
+  if(c.slackHint)h+=`<div class="slack-hint">📡 SLACK: ${c.slackHint}</div>`;
+  if(c.hint){
+    if(hintedClues.has(c.id)) h+=`<div class="hint-box">💡 HINT: ${c.hint}</div>`;
+    else h+=`<button class="hint-btn" onclick="askHint(${i})">💡 ASK EL HAG FOR A HINT (−${HINT_COST} pts)</button><div class="hint-box" id="hint-${i}" style="display:none;"></div>`;
+  }
+  if(c.type==='BOB_CHALLENGE')h+=`<div class="bob-challenge">
+    <div class="bob-ch-header">${BOB_SM}<div class="bob-ch-label" style="margin-left:6px;">🤖 ASK BOB — PROMPT CHALLENGE</div></div>
+    <div class="bob-prompt-display">${c.bobPrompt}</div>
+    <div class="bob-instruction">▶ ${c.bobInstruction}</div>
+    <button class="bob-run-btn" id="bobBtn-${i}" onclick="askBob(${i})">${BOB_SM} ASK BOB THIS QUESTION</button>
+    <div class="bob-output-wrap" id="bobOut-${i}"><div class="bob-output-header">${BOB_SM}<span class="bob-output-name" style="margin-left:4px;">BOB SAYS:</span></div><div class="bob-output-text" id="bobTxt-${i}"></div></div>
+  </div>`;
+  if(c.type==='MCQ' && Array.isArray(c.options)){
+    h+=`<div class="mcq-row">`+c.options.map((o,oi)=>`<button class="mcq-opt" data-val="${String(o).replace(/"/g,'&quot;')}" onclick="submitMCQ(${i},this)">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')+`</div>`;
+  } else {
+    h+=`<div class="ans-row"><input class="ans-input" id="ans-${i}" placeholder="TYPE ANSWER..." onkeydown="if(event.key==='Enter')submitAns(${i})"><button class="ans-btn" onclick="submitAns(${i})">SUBMIT</button></div>`;
+  }
+  h+=`<div class="feedback" id="fb-${i}"></div>`;
+  return h;
+}
+
+/* Ask Bob — uses Claude API if available (works in claude.ai preview), else graceful fallback for Vercel */
+async function askBob(i){
+  const c=state.clues[i];
+  const btn=document.getElementById('bobBtn-'+i),outWrap=document.getElementById('bobOut-'+i),outTxt=document.getElementById('bobTxt-'+i);
+  btn.disabled=true;btn.innerHTML=`${BOB_SM} Bob is thinking...`;
+  outWrap.style.display='block';outTxt.textContent='';sfx.click();
+  function typeOut(txt){let idx=0;outTxt.textContent='';const iv=setInterval(()=>{if(idx<txt.length){outTxt.textContent+=txt[idx++];}else clearInterval(iv);},14);}
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,
+        system:"You are Bob, a funny robot AI assistant with a blue hard hat for IBM's AI & Automation Practice. Keep answers to 2 sentences max, funny, and always end with 'The answer is: [WORD IN CAPS]'.",
+        messages:[{role:'user',content:c.bobPrompt}]})});
+    if(!r.ok)throw new Error('no api');
+    const d=await r.json();
+    const txt=d.content?.filter(x=>x.type==='text').map(x=>x.text).join('')||'';
+    typeOut(txt||"Beep boop. Brain glitch — but the answer's in the prompt above!");
+  }catch(e){
+    typeOut("🤖 Bob here! My live brain only works inside Claude. But here's your hint: read the prompt above — the answer is literally written in the last line for you. (Bob is generous like that.)");
+  }
+  btn.disabled=false;btn.innerHTML=`${BOB_SM} Ask Bob Again`;
+}
+
+function toggleBody(i){sfx.click();document.getElementById('body-'+i).classList.toggle('open');}
+function askHint(i){
+  const c=state.clues[i];
+  if(hintedClues.has(c.id))return;
+  hintedClues.add(c.id); localStorage.setItem('bhhints10',JSON.stringify([...hintedClues]));
+  if(state.myName){
+    let p=state.players.find(x=>x.name===state.myName);
+    if(p) p.score=Math.max(0,(p.score||0)-HINT_COST);
+    cloudAdd(state.myName, -HINT_COST, 0);
+    save(); renderLB(); updateRank();
+  }
+  sfx.click(); renderClues();
+  const body=document.getElementById('body-'+i); if(body) body.classList.add('open');
+  setBob('hint');
+}
+
+function norm(s){return String(s||'').trim().toUpperCase().replace(/\s+/g,'');}
+/* compact SHA-256 (works on file:// and https) — answers are stored as hashes so they're not readable in source */
+function sha256(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var mp=Math.pow, mw=mp(2,32), result='', words=[], bitLen;
+  ascii=unescape(encodeURIComponent(ascii)); bitLen=ascii.length*8;
+  var hash=sha256.h=sha256.h||[], k=sha256.k=sha256.k||[], pc=k.length, comp={};
+  for(var cand=2; pc<64; cand++){ if(!comp[cand]){ for(var i=0;i<313;i+=cand){comp[i]=cand;} hash[pc]=(mp(cand,.5)*mw)|0; k[pc++]=(mp(cand,1/3)*mw)|0; } }
+  ascii+='\x80'; while(ascii.length%64-56)ascii+='\x00';
+  for(var i=0;i<ascii.length;i++){ var j=ascii.charCodeAt(i); if(j>>8)return; words[i>>2]|=j<<((3-i)%4)*8; }
+  words[words.length]=(bitLen/mw)|0; words[words.length]=bitLen;
+  for(var j=0;j<words.length;){
+    var w=words.slice(j,j+=16), oldHash=hash; hash=hash.slice(0,8);
+    for(var i=0;i<64;i++){
+      var w15=w[i-15], w2=w[i-2], a=hash[0], e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=i<16?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash); hash[4]=(hash[4]+t1)|0;
+    }
+    for(var i=0;i<8;i++){hash[i]=(hash[i]+oldHash[i])|0;}
+  }
+  for(var i=0;i<8;i++){for(var j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16);}}
+  return result;
+}
+function answerMatches(c,val){
+  if(c.dynamic==='LEADER'){const ps=(cloudPlayers||state.players).slice().sort((a,b)=>(b.score||0)-(a.score||0));const top=ps[0]?norm(ps[0].name):'';return {ok:!!top&&val===top,noLeader:!top};}
+  if(c.ansHash) return {ok:sha256(val)===c.ansHash};
+  if(c.answer) return {ok:val===norm(c.answer)};   /* legacy fallback */
+  return {ok:false};
+}
+function submitAns(i){const inp=document.getElementById('ans-'+i);if(inp)checkAnswer(i,inp.value);}
+function submitMCQ(i,btn){checkAnswer(i,btn.getAttribute('data-val'),btn);}
+function checkAnswer(i,raw,btn){
+  const c=state.clues[i],fb=document.getElementById('fb-'+i);
+  if(c.solved)return;
+  const val=norm(raw); if(!val)return;
+  const res=answerMatches(c,val);
+  if(res.ok){
+    c.solved=true; mySolved.add(c.id);
+    const _who=state.myName||'AN AGENT', _ttl=c.title;
+    if(state.myName){
+      let p=state.players.find(x=>x.name===state.myName);
+      if(!p){p={name:state.myName,solves:[],score:0,time:Date.now()};state.players.push(p);}
+      if(!p.solves.includes(i)){p.solves.push(i);p.score+=c.points;p.lastSolve=Date.now();}
+      cloudEnsure(state.myName); cloudAdd(state.myName, c.points, 1);
+    }
+    cloudFeedPush(`★ ${_who} cracked "${_ttl}" (+${c.points}pts)`);
+    save();renderClues();renderLB();updateTicker();updateRank();checkAchievements();
+    sfx.correct();confetti(45);coinBurst(18);screenShake();setBob('correct');
+    broadcast(`🎉 ${_who} just cracked "${_ttl}"! El Hall of Fame is shifting!`);
+    if(state.clues.length && state.clues.every(x=>x.solved)){setTimeout(showVictory,800);}
+  }else{
+    if(fb){fb.className='feedback err';fb.textContent=res.noLeader?'✗ NO #1 YET — GO CLAIM IT!':'✗ WRONG — TRY AGAIN, YA BASHA';}
+    sfx.wrong();setBob('wrong');
+    if(btn){btn.classList.add('mcq-wrong');setTimeout(()=>btn.classList.remove('mcq-wrong'),600);}
+    setTimeout(()=>{if(fb){fb.className='feedback';fb.textContent='';}},2500);
+  }
+}
+
+function showVictory(){
+  sfx.win();confetti(120);setBob('victory');
+  document.getElementById('victoryOverlay').style.display='flex';
+}
+
+/* LEADERBOARD */
+function registerPlayer(){
+  const inp=document.getElementById('playerName'),fb=document.getElementById('regFb');
+  const name=inp.value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!name||name.length<2){fb.className='reg-fb err';fb.textContent='TOO SHORT';return;}
+  if(state.players.find(p=>p.name===name&&name!==state.myName)){fb.className='reg-fb err';fb.textContent='NAME TAKEN';return;}
+  if(!state.players.find(p=>p.name===name))state.players.push({name,solves:[],score:0,time:Date.now()});
+  state.myName=name;save();
+  fb.className='reg-fb ok';fb.textContent='✓ JOINED!';
+  document.getElementById('bobNudge').style.display='none';
+  sfx.correct();confetti(25);renderLB();setBob('registered');
+  cloudEnsure(name); cloudFeedPush(`👋 ${name} joined the hunt!`);
+  updateRank(); checkAchievements();
+}
+
+function renderLB(){
+  const el=document.getElementById('lbList');
+  const players=cloudPlayers||state.players;
+  const sv=(p)=>Array.isArray(p.solves)?p.solves.length:(p.solves||0);
+  if(!players.length){el.innerHTML='<div class="empty-lb">NO AGENTS YET<br>BE FIRST<br>TO JOIN</div>';document.getElementById('sbAgents').textContent=0;document.getElementById('sbSolves').textContent=0;return;}
+  const sorted=[...players].sort((a,b)=>(b.score||0)-(a.score||0)||(a.lastSolve||0)-(b.lastSolve||0));
+  const max=sorted[0]?.score||1,medals=['1ST','2ND','3RD'];
+  el.innerHTML=sorted.map((p,i)=>{
+    const pct=Math.round((p.score||0)/max*100);
+    return `<div><div class="lb-row${i<3?' p'+(i+1):''}${p.name===state.myName?' me':''}">
+      <div class="lb-rank">${medals[i]||'#'+(i+1)}</div><div class="lb-name">${p.name}${p.name===state.myName?' ◀':''}</div><div class="lb-pts">${p.score||0}</div>
+    </div><div class="lb-progress-row"><div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div></div>
+    <div class="lb-solves">${sv(p)} SOLVED</div></div>`;
+  }).join('');
+  document.getElementById('sbAgents').textContent=players.length;
+  document.getElementById('sbSolves').textContent=players.reduce((a,p)=>a+sv(p),0);
+}
+
+function updateTicker(){
+  let items;
+  if(cloudFeed && cloudFeed.length){ items=cloudFeed; }
+  else { items=state.players.flatMap(p=>(Array.isArray(p.solves)?p.solves:[]).map(si=>`★ ${p.name} CRACKED "${state.clues[si].title}" (+${state.clues[si].points}pts)`)); }
+  if(items.length)document.getElementById('lbTicker').textContent=items.join('    ')+'    ☕ OPERATION CAIRO CODE ☕ IBM AI PRACTICE ☕';
+}
+
+/* FREEZE BOB */
+let fz={running:false,needle:0,speed:1.2,dir:1,zoneStart:38,zoneWidth:16,frame:null,cooldown:false,cooldownEnd:0,attempts:JSON.parse(localStorage.getItem('bhFreeze8')||'[]')};
+
+function startFreeze(){
+  fz.zoneStart=30+Math.floor(Math.random()*22);
+  fz.speed=0.8+Math.random()*1.5;
+  fz.needle=0;fz.dir=1;fz.running=true;
+  document.getElementById('freezeResult').style.display='none';
+  const btn=document.getElementById('freezeBtn');btn.textContent='🛑 FREEZE! 🛑';btn.classList.add('active');
+  const svg=document.getElementById('freezeBobSvg');svg.className='freeze-bob-svg spinning';
+  document.getElementById('freezeBobStatus').textContent='SPINNING...';
+  document.getElementById('freezeNumber').className='freeze-number-display';
+  const z=document.getElementById('reelZone');z.style.left=fz.zoneStart+'%';z.style.width=fz.zoneWidth+'%';
+  let tickCount=0;
+  (function loop(){
+    if(!fz.running)return;
+    fz.needle+=fz.speed*fz.dir;
+    if(fz.needle>=100){fz.needle=100;fz.dir=-1;}
+    if(fz.needle<=0){fz.needle=0;fz.dir=1;}
+    document.getElementById('reelNeedle').style.left=fz.needle+'%';
+    document.getElementById('freezeNumber').textContent=Math.round(fz.needle);
+    if(++tickCount%6===0)sfx.freeze();
+    fz.frame=requestAnimationFrame(loop);
+  })();
+}
+
+function handleFreeze(){
+  if(fz.cooldown){const rem=Math.ceil((fz.cooldownEnd-Date.now())/1000);if(rem>0){document.getElementById('freezeCooldown').textContent=`COOLDOWN: ${rem}s`;return;}fz.cooldown=false;}
+  if(!fz.running){sfx.click();startFreeze();return;}
+  cancelAnimationFrame(fz.frame);fz.running=false;
+  const pos=Math.round(fz.needle),zs=fz.zoneStart,ze=fz.zoneStart+fz.zoneWidth;
+  const inZone=pos>=zs&&pos<=ze,center=zs+fz.zoneWidth/2,perfect=Math.abs(pos-center)<3;
+  const svg=document.getElementById('freezeBobSvg');svg.className='freeze-bob-svg frozen';
+  const numEl=document.getElementById('freezeNumber'),resEl=document.getElementById('freezeResult');
+  resEl.style.display='block';
+  let cls,msg,bobKey,pts=0;
+  if(perfect){cls='perfect';msg='🟡 PERFECT FREEZE! Screenshot it and post in Slack with 🎯 + your codename!';bobKey='freezePerfect';pts=50;document.getElementById('freezeBobStatus').textContent='FROZEN PERFECTLY!';numEl.className='freeze-number-display perfect';sfx.perfect();confetti(60);achFlags.didFreeze=true;localStorage.setItem('bhach8',JSON.stringify(achFlags));checkAchievements();}
+  else if(inZone){cls='close';msg='✅ IN THE ZONE! Good freeze! Screenshot + post in Slack with 🎯 — might still qualify!';bobKey='freezeClose';pts=25;document.getElementById('freezeBobStatus').textContent='IN THE ZONE!';numEl.className='freeze-number-display close';sfx.correct();confetti(25);}
+  else{cls='miss';msg='❌ MISSED THE ZONE. So close... so far. Try again after cooldown.';bobKey='freezeMiss';document.getElementById('freezeBobStatus').textContent='MISSED!';numEl.className='freeze-number-display miss';sfx.wrong();}
+  const shareTxt=`🎯 I froze El Hag Bob at ${pos}! Codename: ${state.myName||'[YOUR NAME]'} — Verify me ya Dessouky! #OperationCairoCode`;
+  resEl.innerHTML=`<div class="freeze-result-score ${cls}">${cls==='perfect'?'PERFECT!':cls==='close'?'IN ZONE!':'MISS!'} — VALUE: ${pos}</div>
+    <div class="freeze-result-msg">${msg}</div>
+    ${(perfect||inZone)?`<div class="freeze-share" id="shareTxt">📸 POST IN SLACK:<br>"${shareTxt}"</div><button class="freeze-copy-btn" onclick="copyShare('${shareTxt.replace(/'/g,"\\'")}')">📋 COPY SLACK MESSAGE</button>`:''}`;
+  const attempt={name:state.myName||'ANON',val:pos,type:cls,time:Date.now(),pts};
+  fz.attempts.unshift(attempt);if(fz.attempts.length>12)fz.attempts.pop();
+  localStorage.setItem('bhFreeze8',JSON.stringify(fz.attempts));
+  renderFreezeHistory();setBob(bobKey);
+  const cd=8000;fz.cooldown=true;fz.cooldownEnd=Date.now()+cd;
+  const btn=document.getElementById('freezeBtn');btn.textContent='▶ PLAY AGAIN ◀';btn.classList.remove('active');
+  let rem=Math.ceil(cd/1000);document.getElementById('freezeCooldown').textContent=`Next spin in ${rem}s`;
+  const ci=setInterval(()=>{rem--;if(rem<=0){clearInterval(ci);document.getElementById('freezeCooldown').textContent='';fz.cooldown=false;}else document.getElementById('freezeCooldown').textContent=`Next spin in ${rem}s`;},1000);
+}
+
+function copyShare(txt){navigator.clipboard?.writeText(txt);sfx.click();const b=event.target;const o=b.textContent;b.textContent='✓ COPIED!';setTimeout(()=>b.textContent=o,1500);}
+
+function renderFreezeHistory(){
+  const el=document.getElementById('freezeHistory');
+  if(!fz.attempts.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="freeze-history-title">RECENT FREEZE ATTEMPTS</div>`+fz.attempts.slice(0,6).map(a=>`<div class="freeze-hist-row"><div class="freeze-hist-name">${a.name}</div><div class="freeze-hist-val">${a.val}</div><div class="freeze-hist-type" style="color:${a.type==='perfect'?'var(--py)':a.type==='close'?'var(--pg)':'var(--pr)'}">${a.type.toUpperCase()}</div></div>`).join('');
+  const al=document.getElementById('adminFreezeList');
+  if(al)al.innerHTML=fz.attempts.map(a=>`<div class="freeze-lb-row"><span style="font-family:var(--font-vt);font-size:15px;flex:1;color:#fff;">${a.name}</span><span style="font-family:var(--font-px);font-size:5px;color:var(--px);">${a.val}</span><span style="font-family:var(--font-px);font-size:5px;color:${a.type==='perfect'?'var(--py)':a.type==='close'?'var(--pg)':'#566'}">${a.type}</span></div>`).join('');
+}
+
+function awardFreezePoints(){
+  const name=document.getElementById('awardName').value.trim().toUpperCase();
+  if(!name)return;
+  let p=state.players.find(x=>x.name===name);
+  if(!p){p={name,solves:[],score:0,time:Date.now()};state.players.push(p);}
+  p.score+=50;save();renderLB();
+  cloudEnsure(name); cloudAdd(name,50,0);
+  broadcast(`🎯 VERIFIED! ${name} froze El Hag Bob and earned +50 BONUS POINTS!`);
+  document.getElementById('awardName').value='';
+}
+function grantBonus(){
+  const name=document.getElementById('bonusName').value.trim().toUpperCase();
+  const pts=parseInt(document.getElementById('bonusPts').value)||0;
+  if(!name||!pts)return;
+  let p=state.players.find(x=>x.name===name);
+  if(!p){p={name,solves:[],score:0,time:Date.now()};state.players.push(p);}
+  p.score+=pts;save();renderLB();
+  cloudEnsure(name); cloudAdd(name,pts,0);
+  broadcast(`🛡️ DESSOUKY'S VAULT: ${name} just received +${pts} bonus points!`);
+  document.getElementById('bonusName').value='';document.getElementById('bonusPts').value='';
+}
+
+/* BANNERS */
+let bannerTimer=null,autoIdx=0;
+const AUTO_BANNERS=[
+  "🤖 EL HAG BOB SAYS: First agent to drop 🤖 + codename in the Slack thread gets a personal clue from Dessouky!",
+  "👀 DESSOUKY IS WATCHING THE HALL OF FAME RIGHT NOW. Mafeesh pressure. Okay, shewayet pressure.",
+  "⚡ REMINDER: The FREEZE BOB tab is live! Stop the tray, screenshot, post in Slack = +50 pts! Yalla!",
+  "☕ PRO TIP FROM EL HAG: One Slack clue answer starts with the letter V. Bas keda, msh ha2ool aktar.",
+  "🏆 TOP SPOT IS UP FOR GRABS — any agent can take the lead. Bos 3al Hall of Fame!"
+];
+function fireBanner(msg){
+  if(!msg)return;
+  const b=document.getElementById('breakingBanner'),t=document.getElementById('breakingText');
+  b.style.display='block';b.style.animation='none';b.offsetHeight;b.style.animation='slideDown 6.5s ease forwards';
+  t.textContent=msg;sfx.banner();
+  if(bannerTimer)clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(()=>{b.style.display='none';},6700);
+}
+function closeBanner(){document.getElementById('breakingBanner').style.display='none';if(bannerTimer)clearTimeout(bannerTimer);}
+setInterval(()=>{fireBanner(AUTO_BANNERS[autoIdx%AUTO_BANNERS.length]);autoIdx++;},180000);
+
+/* ADMIN */
+function unlockAdmin(){
+  if(document.getElementById('adminPin').value===ADMIN_PIN){
+    document.getElementById('adminContent').style.display='block';
+    document.getElementById('pinFb').className='feedback ok';document.getElementById('pinFb').textContent='✓ MISSION CONTROL UNLOCKED';
+    sfx.correct();renderAdminClues();renderFreezeHistory();
+  }else{document.getElementById('pinFb').className='feedback err';document.getElementById('pinFb').textContent='✗ WRONG PIN';sfx.wrong();}
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function renderAdminClues(){
+  const el=document.getElementById('adminClues'); if(!el) return;
+  el.innerHTML=state.clues.map((c,i)=>{
+    const timed=c.unlockAt&&Date.now()<c.unlockAt;
+    return `<div class="adm-clue-row">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;">
+        <div class="clue-id" style="font-size:6px;padding:3px 5px;">${String(c.id).padStart(2,'0')}</div>
+        <div class="admin-row-name" style="flex:1;">${esc(c.title)}</div>
+        <div class="admin-pts">+${c.points} · ${c.type}</div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px;">
+        <span style="font-family:var(--font-px);font-size:5px;color:#9a7d22;">ANSWER:</span>
+        <input class="editor-field" style="margin:0;flex:1;font-size:13px;padding:4px;" id="ans-edit-${i}" value="" placeholder="${(c.ansHash||c.answer)?'••• set — type to replace':'set the real answer'}">
+        <button class="mini-btn" onclick="adminSaveAnswer(${i})">SAVE</button>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="admin-tog ${c.locked?'locked':'live'}" style="font-size:5px;padding:5px 8px;" onclick="adminToggle(${i})">${c.locked?'🔒 LOCKED':'🟢 LIVE'}</button>
+        <button class="mini-btn" onclick="adminSchedule(${i})">⏳ DROP IN…</button>
+        ${timed?`<span class="mini-btn" style="cursor:default;color:var(--px);">⏳ ${fmtCd(c.unlockAt-Date.now())}</span>`:''}
+        <button class="mini-btn" onclick="adminLoadClue(${i})">✏ EDIT</button>
+        <button class="mini-btn" style="border-color:var(--pr);color:var(--pr);" onclick="adminDeleteClue(${i})">🗑 DEL</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('aLive').textContent=state.clues.filter(c=>!c.locked).length;
+  const ps=cloudPlayers||state.players;
+  document.getElementById('aAgents').textContent=ps.length;
+  document.getElementById('aSolves').textContent=ps.reduce((a,p)=>a+(Array.isArray(p.solves)?p.solves.length:(p.solves||0)),0);
+}
+function adminToggle(i){state.clues[i].locked=!state.clues[i].locked;save();cloudPushClues();renderAdminClues();renderClues();sfx.click();}
+function adminSaveAnswer(i){const b=event.target;const v=document.getElementById('ans-edit-'+i).value.trim();if(v){state.clues[i].ansHash=sha256(norm(v));delete state.clues[i].answer;}save();cloudPushClues();renderAdminClues();sfx.correct();}
+function adminSchedule(i){const m=parseFloat(prompt('Drop this clue in how many MINUTES? (0 = now)','5'));if(isNaN(m))return;state.clues[i].unlockAt=m>0?Date.now()+m*60000:0;state.clues[i].locked=false;save();cloudPushClues();renderAdminClues();renderClues();sfx.click();}
+function adminDeleteClue(i){if(!confirm('Delete clue "'+state.clues[i].title+'"?'))return;state.clues.splice(i,1);save();cloudPushClues();renderAdminClues();renderClues();sfx.click();}
+let editIdx=-1;
+function adminLoadClue(i){editIdx=i;const c=state.clues[i];const g=id=>document.getElementById(id);
+  g('ed-title').value=c.title||'';g('ed-type').value=c.type||'RIDDLE';g('ed-q').value=c.text||'';g('ed-opts').value=(c.options||[]).join(' | ');g('ed-ans').value='';g('ed-ans').placeholder=(c.ansHash||c.answer)?'answer set — type to replace':'Correct answer';g('ed-pts').value=c.points||100;g('ed-hint').value=c.hint||'';
+  g('ed-save').textContent='💾 UPDATE CLUE';g('ed-title').scrollIntoView({behavior:'smooth',block:'center'});sfx.click();}
+function adminClearForm(){editIdx=-1;['ed-title','ed-q','ed-opts','ed-ans','ed-hint'].forEach(id=>document.getElementById(id).value='');document.getElementById('ed-pts').value=100;document.getElementById('ed-type').value='RIDDLE';document.getElementById('ed-save').textContent='➕ ADD CLUE';}
+function adminSaveClue(){
+  const g=id=>document.getElementById(id);
+  const title=g('ed-title').value.trim(); if(!title){alert('Give the clue a title.');return;}
+  const type=g('ed-type').value, optsRaw=g('ed-opts').value.trim();
+  const ansPlain=g('ed-ans').value.trim();
+  const obj={
+    title, type, text:g('ed-q').value,
+    points:parseInt(g('ed-pts').value)||100, hint:g('ed-hint').value.trim(),
+    source:'SITE', locked:false
+  };
+  if(type==='MCQ'){ obj.options = optsRaw? optsRaw.split('|').map(s=>s.trim()).filter(Boolean) : []; }
+  if(ansPlain){ obj.ansHash=sha256(norm(ansPlain)); }
+  if(editIdx>=0){ obj.id=state.clues[editIdx].id; if(!ansPlain && state.clues[editIdx].ansHash) obj.ansHash=state.clues[editIdx].ansHash; state.clues[editIdx]={...state.clues[editIdx],...obj}; delete state.clues[editIdx].answer; }
+  else { obj.id=(state.clues.reduce((m,c)=>Math.max(m,c.id),0)||0)+1; state.clues.push(obj); }
+  save();cloudPushClues();renderAdminClues();renderClues();adminClearForm();sfx.correct();
+}
+
+/* ===== ENGAGEMENT: RANKS / ACHIEVEMENTS / PASSED-YOU / COUNTDOWNS ===== */
+const RANKS=[
+  {min:0,name:"Mobtadi2",sub:"Rookie",emoji:"🐣"},
+  {min:250,name:"Sane3",sub:"Apprentice",emoji:"🔧"},
+  {min:600,name:"Me3allem",sub:"Master",emoji:"🛠️"},
+  {min:1100,name:"Basha",sub:"",emoji:"🎩"},
+  {min:1700,name:"Pasha",sub:"",emoji:"👑"},
+  {min:2400,name:"Ra2ees El-Khan",sub:"The Boss",emoji:"🏆"}
+];
+function myScore(){const ps=cloudPlayers||state.players;const me=ps.find(p=>p.name===state.myName);return me?(me.score||0):0;}
+function rankFor(s){let r=RANKS[0];for(const x of RANKS){if(s>=x.min)r=x;}return r;}
+function nextRank(s){return RANKS.find(x=>x.min>s)||null;}
+function updateRank(){
+  const el=document.getElementById('rankBox'); if(!el) return;
+  if(!state.myName){el.style.display='none';return;}
+  el.style.display='block';
+  const s=myScore(),r=rankFor(s),nx=nextRank(s);
+  const prog=nx?Math.min(100,Math.round((s-r.min)/(nx.min-r.min)*100)):100;
+  el.innerHTML=`<div class="rank-top"><span class="rank-emoji">${r.emoji}</span><span class="rank-name">RANK: ${r.name}${r.sub?' · '+r.sub:''}</span><span class="rank-score">${s}</span></div>
+    <div class="rank-bar"><div class="rank-fill" style="width:${prog}%"></div></div>
+    <div class="rank-next">${nx?`${nx.min-s} pts → ${nx.emoji} ${nx.name}`:'MAX RANK — ya 3am enta OSTOORA 🏆'}</div>`;
+}
+const ACHV=[
+  {id:"join",emoji:"🎟️",name:"Signed In",test:()=>!!state.myName},
+  {id:"first",emoji:"🥚",name:"First Crack",test:()=>solvedCount()>=1},
+  {id:"tea",emoji:"☕",name:"Tea Master",test:()=>!!state.eggs[1]},
+  {id:"cat",emoji:"🐈",name:"Cat Whisperer",test:()=>!!state.eggs[2]},
+  {id:"half",emoji:"🌗",name:"Halfway",test:()=>solvedCount()>=Math.ceil(state.clues.length/2)},
+  {id:"freeze",emoji:"🧊",name:"Ice Cold",test:()=>!!achFlags.didFreeze},
+  {id:"basha",emoji:"🎩",name:"Basha Status",test:()=>myScore()>=1100},
+  {id:"all",emoji:"🏆",name:"El Ostoora",test:()=>state.clues.length>0&&state.clues.every(c=>c.solved)}
+];
+function solvedCount(){return state.clues.filter(c=>c.solved).length;}
+function renderAchievements(){
+  const el=document.getElementById('achvRow'); if(!el) return;
+  el.innerHTML=ACHV.map(a=>`<div class="achv ${achFlags[a.id]?'on':''}" title="${a.name}${achFlags[a.id]?' ✓':' (locked)'}">${a.emoji}</div>`).join('');
+}
+function checkAchievements(){
+  let newly=[];
+  ACHV.forEach(a=>{ if(!achFlags[a.id] && a.test()){ achFlags[a.id]=true; newly.push(a); } });
+  if(newly.length){ localStorage.setItem('bhach8',JSON.stringify(achFlags)); newly.forEach((a,k)=>setTimeout(()=>{showToast(`${a.emoji} ACHIEVEMENT: ${a.name}!`);sfx.egg();confetti(18);},k*1100)); }
+  renderAchievements();
+}
+let prevAbove=null;
+function checkPassed(arr){
+  if(!state.myName||!Array.isArray(arr)) return;
+  const sorted=arr.slice().sort((a,b)=>(b.score||0)-(a.score||0));
+  const myIdx=sorted.findIndex(p=>p.name===state.myName);
+  if(myIdx<0){prevAbove=null;return;}
+  const above=new Set(sorted.slice(0,myIdx).map(p=>p.name));
+  if(prevAbove){ for(const n of above){ if(!prevAbove.has(n) && n!==state.myName){ fireBanner(`⚠️ ${n} just passed you! Yalla, fight back! 🔥`); sfx.wrong(); break; } } }
+  prevAbove=above;
+}
+function fmtCd(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+let cdFired=new Set();
+setInterval(()=>{
+  let needRender=false;
+  state.clues.forEach((c,i)=>{
+    if(c.unlockAt){
+      const left=c.unlockAt-Date.now();
+      if(left>0){const el=document.getElementById('cd-'+i); if(el) el.textContent=fmtCd(left);}
+      else if(!cdFired.has(c.id)){ cdFired.add(c.id); needRender=true; fireBanner(`⏳ NEW CLUE UNLOCKED: "${c.title}"! Yalla, go get it!`); }
+    }
+  });
+  if(needRender) renderClues();
+},1000);
+
+/* ===== CATCH MINI-GAME (catch the falling tea & coins) ===== */
+const CATCH_ITEMS=[{e:'☕',p:3},{e:'🪙',p:5},{e:'🫖',p:8},{e:'🐈',p:12},{e:'⭐',p:15}];
+const CATCH_CAP=120; /* lifetime bonus cap so it can't outrun the quiz */
+let catchG={running:false,score:0,best:parseInt(localStorage.getItem('bhcatchbest10')||'0'),time:0,spawnT:null,tickT:null};
+function catchStart(){
+  if(catchG.running)return;
+  const arena=document.getElementById('catchArena'); if(!arena)return; arena.innerHTML='';
+  catchG.running=true; catchG.score=0; catchG.time=30;
+  document.getElementById('catchScore').textContent='0';
+  document.getElementById('catchTime').textContent='30';
+  document.getElementById('catchBest').textContent=catchG.best;
+  document.getElementById('catchMsg').textContent='';
+  const btn=document.getElementById('catchBtn'); btn.textContent='🎯 CATCH! CATCH!'; btn.classList.add('active');
+  catchG.tickT=setInterval(()=>{ catchG.time--; document.getElementById('catchTime').textContent=catchG.time; if(catchG.time<=0) catchEnd(); },1000);
+  catchG.spawnT=setInterval(catchSpawn,620);
+}
+function catchSpawn(){
+  if(!catchG.running)return;
+  const arena=document.getElementById('catchArena'); if(!arena)return;
+  const r=Math.random(); const item=r<0.5?CATCH_ITEMS[0]:r<0.78?CATCH_ITEMS[1]:r<0.9?CATCH_ITEMS[2]:r<0.97?CATCH_ITEMS[3]:CATCH_ITEMS[4];
+  const el=document.createElement('div'); el.className='catch-item'; el.textContent=item.e;
+  const w=arena.clientWidth||300; el.style.left=Math.random()*(w-36)+'px'; el.style.top='-40px';
+  const fall=1700+Math.random()*1500;
+  const grab=()=>{ if(el._c)return; el._c=true; catchG.score+=item.p; document.getElementById('catchScore').textContent=catchG.score; sfx.freeze();
+    const pop=document.createElement('div'); pop.className='catch-pop'; pop.textContent='+'+item.p; pop.style.left=el.offsetLeft+'px'; pop.style.top=el.offsetTop+'px'; arena.appendChild(pop); setTimeout(()=>pop.remove(),600); el.remove(); };
+  el.addEventListener('click',grab); el.addEventListener('touchstart',e=>{e.preventDefault();grab();},{passive:false});
+  arena.appendChild(el);
+  el.style.transition=`top ${fall}ms linear`; void el.offsetWidth; el.style.top=(arena.clientHeight+10)+'px';
+  setTimeout(()=>{ if(el.parentNode) el.remove(); }, fall+120);
+}
+function catchEnd(){
+  catchG.running=false; clearInterval(catchG.tickT); clearInterval(catchG.spawnT);
+  const arena=document.getElementById('catchArena'); if(arena) arena.innerHTML='';
+  const btn=document.getElementById('catchBtn'); btn.textContent='▶ PLAY AGAIN ◀'; btn.classList.remove('active');
+  if(catchG.score>catchG.best){ catchG.best=catchG.score; localStorage.setItem('bhcatchbest10',catchG.best); document.getElementById('catchBest').textContent=catchG.best; }
+  let awarded=0;
+  if(state.myName){
+    const already=parseInt(localStorage.getItem('bhcatchtot10')||'0');
+    awarded=Math.min(catchG.score, Math.max(0,CATCH_CAP-already), 60);
+    if(awarded>0){
+      localStorage.setItem('bhcatchtot10', already+awarded);
+      let p=state.players.find(x=>x.name===state.myName); if(p) p.score=(p.score||0)+awarded;
+      cloudAdd(state.myName, awarded, 0); save(); renderLB(); updateRank(); checkAchievements();
+      cloudFeedPush(`☕ ${state.myName} caught ${catchG.score} in Catch! (+${awarded})`);
+    }
+  }
+  document.getElementById('catchMsg').innerHTML = `Caught <b style="color:var(--py)">${catchG.score}</b>! ` + (state.myName ? (awarded>0?`+${awarded} pts added 🎉`:'bonus cap reached — now just for fun ☕') : 'JOIN the board to earn bonus points!');
+  confetti(20);
+}
+
+/* INIT */
+renderClues();renderLB();updateTicker();renderFreezeHistory();updateRank();renderAchievements();checkAchievements();
+document.getElementById('catchBest').textContent=catchG.best;
+[1,2].forEach(id=>{if(state.eggs[id]){const el=document.getElementById('egg'+id);if(el)el.style.display='none';}});
+document.getElementById('soundToggle').textContent=soundOn?'🔊 SFX: ON':'🔇 SFX: OFF';
+setTimeout(()=>setBob(state.myName?'idle':'welcome'),400);
+setTimeout(()=>{fireBanner(AUTO_BANNERS[0]);autoIdx=1;},90000);
+</script>
+
+<!-- ============================================================
+     FIREBASE REALTIME LEADERBOARD  (optional, no server to run)
+     SETUP (5 min):
+     1. console.firebase.google.com → Add project (any name).
+     2. Build → Realtime Database → Create database → Start in TEST MODE.
+     3. Project settings (gear) → Your apps → Web (</>) → register → copy the firebaseConfig.
+     4. Paste the values into FIREBASE_CONFIG below.
+     5. (For a private event) In Realtime Database → Rules, keep:
+        { "rules": { ".read": true, ".write": true } }
+     Until a real apiKey is pasted, the game runs offline on each device.
+     ============================================================ -->
+<script type="module">
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD7-oumM2dhVk8I1e_LCquz4HxFiq0ipps",
+  authDomain: "slack-bob.firebaseapp.com",
+  databaseURL: "https://slack-bob-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "slack-bob",
+  storageBucket: "slack-bob.firebasestorage.app",
+  messagingSenderId: "212693944833",
+  appId: "1:212693944833:web:5f76dccd40e2d773cb0e00",
+  measurementId: "G-LTSPZ7X70Z"
+};
+
+if (FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE")) {
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getDatabase, ref, onValue, runTransaction, set, push, onDisconnect, query, limitToLast } =
+      await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db  = getDatabase(app);
+    const KEY = (n)=> String(n||'').toUpperCase().replace(/[^A-Z0-9_]/g,'_').slice(0,24);
+
+    window.cloudSync = {
+      ensurePlayer(name){
+        const k=KEY(name); if(!k) return;
+        runTransaction(ref(db,'players/'+k), cur => cur || {name:String(name).toUpperCase(), score:0, solves:0, ts:Date.now()});
+      },
+      addScore(name, delta, solveInc){
+        const k=KEY(name); if(!k) return;
+        runTransaction(ref(db,'players/'+k), cur => {
+          cur = cur || {name:String(name).toUpperCase(), score:0, solves:0, ts:Date.now()};
+          cur.score  = (cur.score||0)  + (delta||0);
+          cur.solves = (cur.solves||0) + (solveInc||0);
+          cur.ts = Date.now();
+          return cur;
+        });
+      },
+      pushBanner(msg){ if(msg) set(ref(db,'banner'), {msg:String(msg), ts:Date.now()}); },
+      pushFeed(txt){ if(txt) push(ref(db,'feed'), {txt:String(txt), ts:Date.now()}); },
+      pushClues(arr){ set(ref(db,'clues'), {list:JSON.stringify(arr), ts:Date.now()}); }
+    };
+
+    // live leaderboard
+    onValue(ref(db,'players'), snap => {
+      const obj = snap.val()||{};
+      const arr = Object.values(obj).map(p=>({name:p.name, score:p.score||0, solves:p.solves||0, lastSolve:p.ts||0}));
+      window.applyCloudPlayers && window.applyCloudPlayers(arr);
+    });
+    // live activity feed → ticker
+    onValue(query(ref(db,'feed'), limitToLast(30)), snap => {
+      const obj = snap.val()||{};
+      const arr = Object.values(obj).sort((a,b)=>(b.ts||0)-(a.ts||0)).map(x=>x.txt);
+      window.applyCloudFeed && window.applyCloudFeed(arr);
+    });
+    // global broadcast banner
+    let lastBanner = Date.now();
+    onValue(ref(db,'banner'), snap => {
+      const v=snap.val(); if(v && v.ts>lastBanner){ lastBanner=v.ts; window.applyCloudBanner && window.applyCloudBanner(v.msg); }
+    });
+    // presence / online count
+    const meRef = push(ref(db,'presence'));
+    set(meRef, true); onDisconnect(meRef).remove();
+    onValue(ref(db,'presence'), snap => { window.applyCloudCount && window.applyCloudCount(snap.size||0); });
+    // shared clue set (admin edits propagate live to everyone)
+    onValue(ref(db,'clues'), snap => {
+      const v=snap.val(); if(!v||!v.list) return;
+      try{ const arr=JSON.parse(v.list); window.applyCloudClues && window.applyCloudClues(arr); }catch(e){}
+    });
+
+    if (window.onCloudReady) window.onCloudReady();
+    console.log('☁️ Cairo Code cloud sync: ON');
+  } catch(e){ console.warn('Cloud sync unavailable — running local only:', e); }
+}
+</script>
+</body>
+</html>
